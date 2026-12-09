@@ -15591,13 +15591,13 @@ const KN=x=>x==="B"?"BDDK":x==="S"?"SPK":x;
 /* ---------- Metin normalleştirme ---------- */
 const TRM={"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"};
 const nz=s=>" "+String(s??"").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g,c=>TRM[c]).replace(/[’'`´]/g," ").replace(/[^a-z0-9.]+/g," ").replace(/\.(?!\d)/g," ").replace(/\s+/g," ").trim()+" ";
-const STOP=new Set("ne neler nedir nedirler nasil bu bunu bunun buna bunda buradaki burada su sunu bir ve veya ile icin sorayim sorsam sorarim mi mu mi midir midir da de ki ya hangi hangisi olarak olan olur olmali gibi daha cok en kisa kisaca biraz bana beni bize benim sen sana lutfen acaba peki tamam yani hem ama fakat ise eger her tum butun icinde uzerinde arasindaki arasinda fark farki farklari farklar karsilastir vs nedir demek demektir anlama anlami anlamina geliyor gelir tanimi tanim tanimla acikla aciklar anlat anlatir anlatin ozetle ozet kontrol kontrolu kontrolde kontroller kontrollerde kontrolleri kontrolunu edilir edilmeli ederim etmeliyim etmek yapilir yapmaliyim yapmali yapilmali bakmaliyim bakilir bakmali bakarim nelere neye neyi sor soru sorular sorulari soruyu sormaliyim sorabilirim sorulur toplanti toplantida toplantisinda madde maddesi maddede fikra fikrasi fikrada kanit kaniti kanitin kanitlar kanitlari kanitta bddk spk denetim denetimi denetimde denetci denetciler kullan kullanabilirim kullanilir kullanilabilir yerde yerlerde nerede sayfa sayfadaki secili actigim istiyor ister yeterli yetersiz ek bilgi gerekli degerlendir degerlendirme ornek metin metni yaz yazmaliyim iliskili baska var yok olmasi olursa istemeliyim isteyebilirim istenmeli istenir talep belge belgeler belgeleri dokuman bul bulur bulabilir maddeler maddeleri maddelerde fikralar fikralarda fikralari ilgili konu konusu konusunda hakkinda nerede".split(" "));
+const STOP=new Set("ne neler nedir nedirler nasil bu bunu bunun buna bunda buradaki burada su sunu bir ve veya ile icin sorayim sorsam sorarim mi mu mi midir midir da de ki ya hangi hangisi olarak olan olur olmali gibi daha cok en kisa kisaca biraz bana beni bize benim sen sana lutfen acaba peki tamam yani hem ama fakat ise eger her tum butun icinde uzerinde arasindaki arasinda fark farki farklari farklar karsilastir vs nedir demek demektir anlama anlami anlamina geliyor gelir tanimi tanim tanimla acikla aciklar anlat anlatir anlatin ozetle ozet kontrol kontrolu kontrolde kontroller kontrollerde kontrolleri kontrolunu edilir edilmeli ederim etmeliyim etmek yapilir yapmaliyim yapmali yapilmali bakmaliyim bakilir bakmali bakarim nelere neye neyi sor soru sorular sorulari soruyu sormaliyim sorabilirim sorulur toplanti toplantida toplantisinda madde maddesi maddede fikra fikrasi fikrada kanit kaniti kanitin kanitlar kanitlari kanitta bddk spk denetim denetimi denetimde denetci denetciler kullan kullanabilirim kullanilir kullanilabilir yerde yerlerde nerede sayfa sayfadaki secili actigim istiyor ister yeterli yetersiz ek bilgi gerekli degerlendir degerlendirme ornek metin metni yaz yazmaliyim iliskili baska var yok olmasi olursa istemeliyim isteyebilirim istenmeli istenir talep belge belgeler belgeleri dokuman bul bulur bulabilir denetlenir denetlenmeli denetlerim denetlemeliyim denetlemek denetle maddeler maddeleri maddelerde fikralar fikralarda fikralari ilgili konu konusu konusunda hakkinda nerede".split(" "));
 const SUF="lerinin larinin lerinde larinda lerine larina lerini larini lerden lardan lerde larda leri lari ler lar sinin sinda sinde sina sine sini inin unun nin nun ndan nden inda inde unda unde nda nde dan den tan ten ini unu ina une da de ta te in un yi yu ya ye si su i u a e".split(" ");
 const stemOf=t=>{if(t.length<=4)return t;let w=t,ch=true;while(ch){ch=false;for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3){w=w.slice(0,-x.length);ch=true;break}}return w};
 const hasTok=(hay,t)=>{const st=stemOf(t);if(st.length<=2)return hay.includes(" "+t+" ");if(st==="sifr"||st==="sifre")return / sifre(?!le)/.test(hay);return hay.includes(" "+st)};
 /* Çok kelimeli ifadeleri tek anahtar kelimeye indir (eş anlamlı eşleştirme) */
 const PHR=[["guvenlik duvari","firewall"],["ates duvari","firewall"],["iz kaydi","log"],["iz kayitlari","log"],["olay kaydi","log"],["sizma testi","pentest"],["penetrasyon testi","pentest"],["cok faktorlu","mfa"],["cok bilesenli","mfa"],["iki faktorlu","mfa"],["iki asamali","mfa"],["2 faktorlu","mfa"],["guvenlik acigi","zafiyet"],["guvenlik aciklari","zafiyet"],["zararli yazilim","antivirus"],["virus koruma","antivirus"],["is surekliligi","sureklilik"],["felaket kurtarma","sureklilik"],["acil durum","sureklilik"],["dis hizmet","dishizmet"],["dis kaynak","dishizmet"],["hizmet saglayici","dishizmet"],["uzaktan erisim","uzakerisim"],["kullanici hesabi","hesap"],["kullanici hesaplari","hesap"],["ayricalikli hesap","ayricalikli"],["yetkili hesap","ayricalikli"],["veri merkezi","verimerkezi"],["sistem odasi","verimerkezi"],["degisiklik yonetimi","degisiklik"],["kisisel veri","kisiselveri"],["sosyal muhendislik","sosyalmuh"],["olay mudahale","olaymudahale"],["siber olay","olaymudahale"],["kimlik dogrulama","kimlikdogrulama"]];
-const SYN={firewall:["firewall","guvenlik duvari"],log:["log","iz kaydi","iz kayit","kayit"],pentest:["sizma testi","sizma test"],mfa:["mfa","cok bilesenli","cok faktorlu","iki faktorlu","ek dogrulama"],zafiyet:["zafiyet","aciklik","guvenlik acig"],yama:["yama","patch","guncelleme"],parola:["parola","sifre"],sifre:["parola","sifre"],antivirus:["antivirus","zararli","edr"],sureklilik:["sureklilik","felaket","ikincil merkez","is etki"],yedek:["yedek","yedekleme","backup"],yedekleme:["yedek","yedekleme"],backup:["yedek"],dishizmet:["dis hizmet","dis kaynak","hizmet saglayici","tedarikci"],tedarikci:["dis hizmet","tedarikci"],uzakerisim:["uzaktan erisim","vpn"],vpn:["vpn","uzaktan erisim"],hesap:["hesap","kullanici kod","kullanici"],ayricalikli:["ayricalikli","yonetici hesab","admin","pam"],admin:["ayricalikli","yonetici","admin"],verimerkezi:["veri merkez","sistem oda","1m","2m"],degisiklik:["degisiklik","change"],kisiselveri:["kisisel veri","kvk"],sosyalmuh:["sosyal muhendislik","oltalama","phishing"],phishing:["oltalama","phishing","sosyal muhendislik"],olaymudahale:["olay","siber olay","ihlal","mudahale"],ihlal:["ihlal","olay"],kimlikdogrulama:["kimlik dogrulama","mfa","parola"],personel:["personel","calisan"],calisan:["personel","calisan"],yetki:["yetki","erisim hakk"],erisim:["erisim","yetki"],sifreleme:["sifreleme","kriptograf","anahtar"],kamera:["kamera","cctv"],envanter:["envanter","varlik"],varlik:["varlik","envanter"],ag:["ag","network"],network:["ag"],siem:["siem","log yonetim","korelasyon"],ips:["ips","saldiri onleme"],ids:["ids","saldiri tespit"],eposta:["e posta","eposta","mail"],mail:["e posta","eposta"],bulut:["bulut","cloud"],cloud:["bulut"],egitim:["egitim","farkindalik"],farkindalik:["farkindalik","egitim"]};
+const SYN={uat:["kabul test","kullanici kabul","uat"],kabul:["kabul"],firewall:["firewall","guvenlik duvari"],log:["log","iz kaydi","iz kayit","kayit"],pentest:["sizma testi","sizma test"],mfa:["mfa","cok bilesenli","cok faktorlu","iki faktorlu","ek dogrulama"],zafiyet:["zafiyet","aciklik","guvenlik acig"],yama:["yama","patch","guncelleme"],parola:["parola","sifre"],sifre:["parola","sifre"],antivirus:["antivirus","zararli","edr"],sureklilik:["sureklilik","felaket","ikincil merkez","is etki"],yedek:["yedek","yedekleme","backup"],yedekleme:["yedek","yedekleme"],backup:["yedek"],dishizmet:["dis hizmet","dis kaynak","hizmet saglayici","tedarikci"],tedarikci:["dis hizmet","tedarikci"],uzakerisim:["uzaktan erisim","vpn"],vpn:["vpn","uzaktan erisim"],hesap:["hesap","kullanici kod","kullanici"],ayricalikli:["ayricalikli","yonetici hesab","admin","pam"],admin:["ayricalikli","yonetici","admin"],verimerkezi:["veri merkez","sistem oda","1m","2m"],degisiklik:["degisiklik","change"],kisiselveri:["kisisel veri","kvk"],sosyalmuh:["sosyal muhendislik","oltalama","phishing"],phishing:["oltalama","phishing","sosyal muhendislik"],olaymudahale:["olay","siber olay","ihlal","mudahale"],ihlal:["ihlal","olay"],kimlikdogrulama:["kimlik dogrulama","mfa","parola"],personel:["personel","calisan"],calisan:["personel","calisan"],yetki:["yetki","erisim hakk"],erisim:["erisim","yetki"],sifreleme:["sifreleme","kriptograf","anahtar"],kamera:["kamera","cctv"],envanter:["envanter","varlik"],varlik:["varlik","envanter"],ag:["ag","network"],network:["ag"],siem:["siem","log yonetim","korelasyon"],ips:["ips","saldiri onleme"],ids:["ids","saldiri tespit"],eposta:["e posta","eposta","mail"],mail:["e posta","eposta"],bulut:["bulut","cloud"],cloud:["bulut"],egitim:["egitim","farkindalik"],farkindalik:["farkindalik","egitim"]};
 const canon=q=>{let x=nz(q);for(const [a,b] of PHR)x=x.split(" "+a+" ").join(" "+b+" ");return x};
 const topicToks=q=>[...new Set(canon(q).trim().split(" ").filter(t=>t&&t.length>1&&!STOP.has(t)&&!/^\d+$/.test(t)))];
 const synOf=t=>SYN[t]||SYN[stemOf(t)]||null;
@@ -15606,6 +15606,61 @@ const tm=(hay,t)=>{if(hasTok(hay,t))return true;const al=synOf(t);if(!al)return 
 
 /* ---------- Genel terim sözlüğü (uygulamada tanımı olmayan veya ek açıklama) ---------- */
 const GEN=[
+ ["UAT (kullanıcı kabul testi)",["uat","kullanici kabul testi","kullanici kabul","kabul testi"],"User Acceptance Testing. Yeni bir yazılım veya değişiklik canlıya alınmadan önce iş biriminin (asıl kullanıcıların) gerçek iş senaryolarıyla yaptığı son testtir. Amaç, sistemin iş ihtiyacını karşıladığını kullanıcının onaylamasıdır. Denetimde UAT'nin test ortamında yapıldığına, test senaryolarına, sonuçlarına ve iş biriminin yazılı onayına bakılır; onay olmadan canlıya geçiş risklidir.",["kullanici kabul","kabul test","projelerinin kabul","kabul kriterleri belirlen"]],
+ ["SIT (sistem entegrasyon testi)",["sit","entegrasyon testi"],"Yeni sistemin diğer sistemlerle (arayüzler, veri akışları) birlikte doğru çalıştığını doğrulayan testtir. Genelde UAT'den önce BT ekibi tarafından yapılır.","entegrasyon test"],
+ ["Birim testi (unit test)",["unit test","birim testi"],"Yazılımın en küçük parçalarının (fonksiyon, modül) geliştirici tarafından tek tek test edilmesidir."],
+ ["Regresyon testi",["regresyon","regression"],"Bir değişiklikten sonra daha önce çalışan özelliklerin bozulmadığını kontrol eden testtir."],
+ ["Canlı / test / geliştirme ortamı",["prod","production","canli ortam","dev ortami","uat ortami"],"Geliştirme (dev) kodun yazıldığı, test (test/UAT) denendiği, canlı (prod) ise gerçek müşterilerin kullandığı ortamdır. Bu ortamların birbirinden ayrı olması ve geliştiricilerin canlıya doğrudan erişmemesi beklenir.","test ortam"],
+ ["SDLC",["sdlc","yazilim gelistirme yasam dongusu"],"Yazılım geliştirme yaşam döngüsü: ihtiyaç analizi, tasarım, geliştirme, test (SIT, UAT), canlıya alma ve bakım aşamalarının bütünüdür. Güvenli SDLC'de güvenlik her aşamaya dahil edilir.","yazilim gelistirme"],
+ ["CI/CD",["ci cd","ci/cd","surekli entegrasyon","surekli dagitim"],"Kodun otomatik derlenip test edilmesi (CI) ve otomatik olarak ortamlara dağıtılması (CD) yaklaşımıdır. Denetimde canlıya dağıtımın onaysız yapılamaması ve görevler ayrılığı önemlidir."],
+ ["DevOps",["devops"],"Geliştirme ve operasyon ekiplerinin birlikte, otomasyonla çalıştığı yaklaşımdır. Hız kazandırır; ancak aynı kişinin hem kod yazıp hem canlıya alabilmesi görevler ayrılığı riski doğurur."],
+ ["SAST / DAST",["sast","dast","statik kod analizi","dinamik test"],"SAST kaynak kodu çalıştırmadan güvenlik açığı arar; DAST çalışan uygulamaya dışarıdan saldırı benzeri istekler göndererek test eder. İkisi birbirini tamamlar.","kod analiz"],
+ ["OWASP",["owasp","owasp top 10"],"Web uygulama güvenliği üzerine çalışan açık topluluktur. 'OWASP Top 10' en yaygın web uygulama açıklarının listesidir ve sızma testlerinde sık referans alınır."],
+ ["BCP / DRP",["bcp","drp","is surekliligi plani","felaket kurtarma plani","dr"],"BCP (iş sürekliliği planı) kesintide iş süreçlerinin nasıl süreceğini, DRP (felaket kurtarma planı) BT sistemlerinin nasıl geri getirileceğini anlatır. DR genelde ikincil veri merkezini ifade eder. Planın varlığı kadar düzenli test edilmesi önemlidir.","sureklilik plan"],
+ ["BIA (iş etki analizi)",["bia"],"Süreçlerin kesintiye uğraması hâlinde oluşacak etkiyi ölçer ve her süreç için RTO/RPO hedeflerini belirler."],
+ ["ITIL",["itil"],"BT hizmet yönetimi için yaygın kullanılan iyi uygulama çerçevesidir; olay (incident), problem, değişiklik (change) ve hizmet seviyesi süreçlerini tanımlar."],
+ ["COBIT",["cobit"],"BT yönetişimi ve kontrolü için kullanılan çerçevedir; BS denetimlerinde kontrol hedeflerini yapılandırmak için sık referans alınır."],
+ ["ISO 27001",["iso 27001","iso27001"],"Bilgi güvenliği yönetim sistemi (BGYS) standardıdır. Sertifika sahibi olmak, kontrollerin her birinin etkin çalıştığını tek başına göstermez; kapsam ve denetim raporu incelenmelidir."],
+ ["KPI / KRI",["kpi","kri"],"KPI bir sürecin performansını (ör. yamaların 30 günde uygulanma oranı), KRI risk seviyesini izleyen göstergedir (ör. kritik açık sayısı)."],
+ ["RACI",["raci"],"Bir işte kimin Sorumlu (Responsible), Hesap veren (Accountable), Danışılan (Consulted) ve Bilgilendirilen (Informed) olduğunu gösteren matristir."],
+ ["SLA",["sla","hizmet seviyesi anlasmasi"],"Hizmet seviyesi anlaşması. Sağlayıcının taahhüt ettiği erişilebilirlik, müdahale ve çözüm sürelerini tanımlar."],
+ ["Incident / Problem / Change",["incident","change request"],"Incident (olay) hizmetin aksamasıdır ve hızla düzeltilir; problem tekrarlayan olayların kök nedenidir; change (değişiklik) sistemlerde yapılan planlı değişikliktir ve onaya tabidir."],
+ ["CAB",["cab","degisiklik danisma kurulu"],"Değişiklik danışma kurulu. Önemli değişiklikleri canlıya alınmadan önce değerlendirip onaylar."],
+ ["LDAP",["ldap"],"Kullanıcı ve grup bilgilerinin tutulduğu dizin hizmetlerine erişim protokolüdür. Şifresiz LDAP yerine LDAPS kullanılması beklenir."],
+ ["GPO (Grup İlkesi)",["gpo","grup ilkesi","group policy"],"Active Directory'de parola politikası, ekran kilidi gibi ayarları bilgisayarlara ve kullanıcılara merkezi olarak uygulayan mekanizmadır."],
+ ["SAML / OAuth",["saml","oauth","openid"],"Bir uygulamanın kimlik doğrulamayı merkezi bir kimlik sağlayıcıya devretmesini sağlayan standartlardır; SSO genelde bunlarla kurulur."],
+ ["OTP / TOTP",["totp","tek kullanimlik sifre"],"Tek kullanımlık parola. TOTP, telefondaki uygulamada her 30 saniyede değişen koddur; SMS OTP'ye göre daha güvenli kabul edilir."],
+ ["HSM",["hsm"],"Kriptografik anahtarları üretip güvenli biçimde saklayan, anahtarın dışarı çıkarılmasına izin vermeyen özel donanımdır."],
+ ["CA (sertifika otoritesi)",["sertifika otoritesi","certificate authority"],"Dijital sertifikaları imzalayıp güvenilir kılan kuruluş veya sistemdir; kurum içinde kendi CA'sı olabilir."],
+ ["DLP",["dlp","veri sizintisi onleme"],"Veri sızıntısını önleme. Hassas verinin e-posta, USB, web gibi kanallarla kurum dışına çıkmasını tespit eder veya engeller."],
+ ["CASB",["casb"],"Bulut uygulamalarının kullanımını izleyen ve güvenlik politikası uygulayan ara katman hizmetidir."],
+ ["MDM",["mdm","mobil cihaz yonetimi"],"Mobil cihaz yönetimi. Kurumsal telefon ve tabletlerde şifre, şifreleme, uzaktan silme gibi ayarları merkezi yönetir."],
+ ["BYOD",["byod"],"Çalışanın kendi cihazını iş için kullanmasıdır. Kurumsal veriye erişim MDM ve erişim kısıtlarıyla kontrol altına alınmalıdır."],
+ ["VDI",["vdi","sanal masaustu"],"Sanal masaüstü altyapısı. Kullanıcı masaüstü merkezi sunucuda çalışır; veri cihaza inmez."],
+ ["SOAR",["soar"],"Güvenlik uyarılarına müdahaleyi otomatikleştiren ve olay müdahale adımlarını iş akışına bağlayan sistemdir."],
+ ["XDR / MDR",["xdr","mdr"],"XDR, uç nokta, ağ, e-posta gibi birçok kaynaktan gelen tehdit verisini birlikte analiz eder. MDR, bu izleme ve müdahalenin dış hizmet olarak sağlanmasıdır."],
+ ["NOC",["noc"],"Ağ operasyon merkezi. Ağ ve sistemlerin erişilebilirliğini ve performansını izler (SOC güvenliğe, NOC işleyişe odaklanır)."],
+ ["MSSP",["mssp"],"Yönetilen güvenlik hizmet sağlayıcısı. SOC, firewall yönetimi gibi güvenlik hizmetlerini dışarıdan veren firmadır; dış hizmet alımı kurallarına tabidir."],
+ ["APT",["apt","gelismis surekli tehdit"],"Uzun süre fark edilmeden ağda kalmayı hedefleyen, genelde iyi organize saldırgan gruplarının yürüttüğü hedefli saldırıdır."],
+ ["IoC",["ioc","ihlal gostergesi"],"İhlal göstergesi. Bir saldırının izi olan IP adresi, alan adı, dosya özeti gibi bilgilerdir; tehdit istihbaratı paylaşımında kullanılır."],
+ ["MITRE ATT&CK",["mitre","att ck","attack framework"],"Saldırganların kullandığı taktik ve teknikleri sınıflandıran bilgi tabanıdır; tespit kurallarının kapsamını değerlendirmek için kullanılır."],
+ ["Tehdit istihbaratı",["threat intelligence","tehdit istihbarati"],"Güncel saldırılar, saldırganlar ve ihlal göstergeleri hakkında toplanan bilgidir; kurumlar bunu SOME'ler ve sağlayıcılar aracılığıyla paylaşır."],
+ ["TCP / UDP",["tcp","udp"],"Ağda veri taşıyan iki temel protokoldür. TCP bağlantılı ve güvenilir (web, e-posta), UDP bağlantısız ve hızlıdır (DNS, ses)."],
+ ["DHCP",["dhcp"],"Ağa bağlanan cihazlara otomatik IP adresi dağıtan servistir."],
+ ["ICMP",["icmp","ping"],"Ağ hata ve kontrol mesajları protokolüdür; 'ping' komutu bunu kullanır. İnternetten gelen ICMP'nin kısıtlanması beklenir."],
+ ["MPLS / SD-WAN",["mpls","sd wan","sdwan"],"Şubeleri ve lokasyonları birbirine bağlayan kurumsal ağ hizmetleridir. SD-WAN, bağlantıları yazılımla yönetir ve genelde internet üzerinden şifreli tüneller kullanır."],
+ ["Wi-Fi güvenliği (WPA2/WPA3)",["wpa2","wpa3","wifi","wi fi","kablosuz ag"],"Kablosuz ağ şifreleme standartlarıdır. Kurumsal ağlarda WPA2/WPA3-Enterprise (kullanıcı bazlı kimlik doğrulama) ve misafir ağının iç ağdan ayrılması beklenir.","kablosuz"],
+ ["IaaS / PaaS / SaaS",["iaas","paas","saas"],"Bulut hizmet modelleridir: IaaS altyapı (sunucu, depolama), PaaS platform, SaaS hazır uygulama sunar. Modele göre güvenlik sorumluluğunun ne kadarının kurumda kaldığı değişir.","bulut"],
+ ["RAID",["raid"],"Birden çok diski birlikte kullanarak disk arızasına karşı koruma sağlayan yapıdır. Yedeklemenin yerini tutmaz."],
+ ["SAN / NAS",["san","nas"],"Ağ üzerinden erişilen merkezi depolama sistemleridir. Sunucu verileri genellikle buralarda tutulur."],
+ ["Replikasyon",["replikasyon","replication"],"Verinin başka bir sisteme (ör. felaket merkezine) sürekli veya düzenli kopyalanmasıdır. Hatalı veya şifrelenmiş veri de kopyalanabileceği için yedeklemenin yerini tutmaz."],
+ ["POC",["poc","proof of concept"],"Kavram kanıtı. Bir ürünün veya çözümün kurum ortamında işe yarayıp yaramadığını görmek için yapılan küçük ölçekli denemedir."],
+ ["Görevler ayrılığı (SoD)",["sod","segregation of duties"],"Kritik bir işin farklı adımlarının (ör. talep, onay, uygulama) farklı kişilerce yapılmasıdır; tek kişinin hata veya suistimal yapıp gizlemesini zorlaştırır.","gorevler ayrilig"],
+ ["Maker-checker (dört göz)",["maker checker","dort goz"],"Bir işlemi giren kişiden farklı bir kişinin onaylaması kontrolüdür."],
+ ["Hardening (sıkılaştırma)",["hardening"],"Sistemlerde gereksiz servisleri kapatmak, varsayılan parolaları değiştirmek, güvenli ayarları uygulamak gibi işlemlerle saldırı yüzeyini küçültmektir.","sikilastirma"],
+ ["Honeypot",["honeypot","bal kupu"],"Saldırganları çekmek ve davranışlarını izlemek için kurulan tuzak sistemdir."],
+ ["Botnet",["botnet"],"Zararlı yazılımla ele geçirilmiş ve uzaktan yönetilen cihazlar ağıdır; DDoS saldırılarında sık kullanılır."],
+ ["Sosyal mühendislik",["sosyal muhendislik","social engineering"],"İnsanları kandırarak bilgi veya erişim elde etme yöntemidir (oltalama e-postası, sahte telefon araması vb.). Farkındalık eğitimleri ve testlerle ölçülür.","sosyal muhendislik"],
  ["Any-Any kural",["any any","any-any","any/any","any kural"],"Kaynak, hedef ve servis alanlarında \"any\" (herhangi biri) yazan firewall kuralıdır. Her yerden her yere her trafiğe izin verdiği için firewall'un koruma görevini fiilen devre dışı bırakır; denetimde en yüksek riskli kural tiplerinden biri sayılır."],
  ["Firewall (güvenlik duvarı)",["firewall","guvenlik duvari"],"Ağlar arasında geçen trafiği önceden tanımlanmış kurallara göre kontrol eden cihaz veya yazılımdır. Kural tablosu yukarıdan aşağı okunur; eşleşen ilk kural uygulanır, hiçbiri eşleşmezse trafik genelde reddedilir."],
  ["VPN",["vpn","sanal ozel ag"],"İnternet gibi güvensiz bir ağ üzerinden şifreli bir \"tünel\" kurarak uzaktaki kullanıcının veya şubenin kurum ağına güvenli bağlanmasını sağlar. Kullanıcı VPN'leri (SSL VPN) ve iki lokasyonu bağlayan site-to-site VPN'ler (IPsec) en yaygın türlerdir."],
@@ -15695,6 +15750,7 @@ const HAY={BDDK:{},SPK:{}};
 for(const r of RS)for(const k of SR[r].o){const s=SR[r].i[k],c=Fm[r][k]||{},fw=FWm[r][k]||{};
   HAY[r][k]={k1:nz((c.k||"")+" "+(fw.k||"")),t:nz((c.terim||[]).map(x=>x[0]).join(" ")),b:nz(s.baslik+" "+(c.istiyor||"")+" "+(fw.istiyor||"")),h:nz(s.hukum.join(" ")),kn:s.kanit.map(([n,x])=>[n,nz(x)])}}
 
+const HF={};const hayFull=(r,k)=>HF[r+k]||(HF[r+k]=nz(JSON.stringify([Fm[r][k]||{},FWm[r][k]||{}]).replace(/[\[\]{}":,]/g," ")));
 /* ---------- Sayfa bağlamı ---------- */
 function findF(id){for(const r of RS)for(const k of SR[r].o)if(slugOf(r,k)===id)return {r,k};return null}
 let sel=null;
@@ -15798,14 +15854,14 @@ function ansTerm(g){
     const byR=(cr==="SPK"?["SPK","BDDK"]:RS).map(r=>[r,places.filter(p=>p.r===r)]).filter(([,p])=>p.length);
     t+="\n\nUygulamada açıklandığı fıkralar: "+byR.map(([r,p])=>p.slice(0,5).map(x=>L(x.r,x.k)).join(", ")+(p.length>5?` (+${p.length-5} ${r} fıkrası)`:"")).join(" · ");}
   if(g.gen){if(t)t+="\n\n";t+=`${GENL}\n${g.app?"":`**${g.gen[0]}:** `}${g.gen[2]}`;
-    if(!g.app){const tk=topicToks(g.gen[1][0]);const fr=searchF(tk,RS).filter(x=>x.hit===tk.length&&(hasTok(HAY[x.r][x.k].k1,tk[0])||hasTok(HAY[x.r][x.k].t,tk[0]))).slice(0,6);
+    if(!g.app){let fr;if(Array.isArray(g.gen[3])){const phs=g.gen[3].map(x=>" "+nz(x).trim());fr=[];for(const r of RS)for(const k of SR[r].o){const h=HAY[r][k];if(phs.some(ph=>h.k1.includes(ph)||h.t.includes(ph)||h.b.includes(ph)||h.h.includes(ph)||hayFull(r,k).includes(ph)))fr.push({r,k})}fr=fr.slice(0,6)}else{const tk=topicToks(g.gen[3]||g.gen[1][0]);fr=searchF(tk,RS).filter(x=>x.hit===tk.length&&(hasTok(HAY[x.r][x.k].k1,tk[0])||hasTok(HAY[x.r][x.k].t,tk[0]))).slice(0,6)}
       if(fr.length)t+="\n\n"+APP+" — konunun geçtiği fıkralar: "+fr.map(x=>L(x.r,x.k)).join(", ")}}
   return t;
 }
 function ansCmp(groups,q){
   const c=CMP.find(([a,b])=>a.some(x=>q.includes(" "+x))&&b.some(x=>q.includes(" "+x)));
   let t="";
-  if(c)t+=`${GENL}\n${c[2]}\n\n`;
+  if(c)t+=`${GENL}\n${c[2]}\n\n`;else if(groups.every(g=>!g.app))t+=`${GENL}\n`;
   t+=groups.slice(0,3).map(g=>{const n=g.app?g.app.ad:g.gen[0];const d=g.app?g.app.defs[0].d:g.gen[2];return `- **${n}:** ${d}`}).join("\n");
   const ap=groups.filter(g=>g.app);if(ap.length)t+=`\n\n(Tanımlar ${c?"uygulamadaki terim açıklamalarından ve genel bilgiden":"uygulamadaki terim açıklamalarındandır"}.)`;
   return t;
@@ -15880,8 +15936,10 @@ function ansKanitFikra(r,k,toks){
   return t;
 }
 function ansKanitTopic(toks,ctx,kurQ,disp){
-  const rs=prefRS(ctx,kurQ);const fr=rankByPref(searchF(toks,rs),rs);const full=fullHits(fr,toks.length).filter(x=>x.kh.length);
-  if(!full.length){const rel=searchRel(toks);if(rel.length&&rel[0].hit===toks.length)return ansRel(rel[0].e,"short");return null}
+  const rs=prefRS(ctx,kurQ);const fr=rankByPref(searchF(toks,rs),rs);const all=fullHits(fr,toks.length);const full=all.filter(x=>x.kh.length);
+  if(!full.length){const rel=searchRel(toks);if(rel.length&&rel[0].hit===toks.length)return ansRel(rel[0].e,"short");
+    if(all.length)return `"${disp||toks.join(" ")}" doğrudan bir kanıtın adında geçmiyor; konunun geçtiği fıkranın kontrol listesi kanıtları:\n\n`+ansKanitFikra(all[0].r,all[0].k)+(all.length>1?`\n\nKonunun geçtiği diğer fıkralar: ${all.slice(1,5).map(x=>L(x.r,x.k)).join(", ")}`:"");
+    return null}
   const by=rs.map(r=>[r,full.filter(x=>x.r===r)]).filter(([,p])=>p.length);
   let t=`${APP} — "${disp||toks.join(" ")}" konusunda talep edilebilecek kanıtlar`;
   const [r0,p0]=by[0];
@@ -15992,6 +16050,21 @@ function answer(raw,mode){
     let t=out.join("\n\n");if(R.f.length>1&&new Set(R.f.map(x=>x.r)).size>1)t="BDDK ve SPK numaraları birbirinden bağımsızdır; ikisini ayrı gösteriyorum.\n\n"+t;return t}
 
   const groups=groupTerms(termHits(q));const rsAll0=kurQ?[kurQ]:RS;
+  if((I.how||I.kanit||I.qs||I.bul)&&toks.length){const gg=groups.find(g=>g.gen&&g.gen[3]&&!g.app);
+    if(gg&&!searchF(toks,RS).some(x=>x.hit===toks.length)){
+      const phs=[].concat(gg.gen[3]).map(x=>" "+nz(x).trim());const rs=prefRS(ctx,kurQ);const hitsP=[];
+      const inc=(h,)=>phs.some(ph=>h.includes(ph));
+      for(const r of rs)for(const k of SR[r].o){const h=HAY[r][k];let sc=0;if(inc(h.k1))sc+=6;if(inc(h.t))sc+=4;if(inc(h.b))sc+=3;if(inc(h.h))sc+=2;if(inc(hayFull(r,k)))sc+=2;const kh=h.kn.filter(([n,x])=>n&&inc(x)).map(x=>x[0]);sc+=kh.length*2;if(sc)hitsP.push({r,k,s:sc,kh})}
+      hitsP.sort((a,b)=>(rs.indexOf(a.r)-rs.indexOf(b.r))||b.s-a.s);
+      const other=hitsP.filter(x=>x.r!==hitsP[0].r);const nm=gg.gen[0];
+      if(!hitsP.length)return ansTerm(gg)+`\n\nUygulamadaki BDDK/SPK verilerinde "${nm}" ile doğrudan ilgili bir fıkra bulamadım; tahmin yürütmek istemiyorum.`;
+      const top=hitsP[0];lastT={r:top.r,k:top.k};
+      const pre=`**${nm}** uygulamada doğrudan bir fıkra başlığı değil; konunun geçtiği fıkraya göre:\n\n`;
+      const same=hitsP.filter(x=>x.r===hitsP[0].r).slice(1,4);
+      const others=(same.length?`\n\nKonunun geçtiği diğer ${hitsP[0].r} fıkraları: ${same.map(x=>L(x.r,x.k)).join(", ")}`:"")+(other.length?`\n\n${other[0].r}'da ilgili fıkralar (numaralar ayrıdır): ${other.slice(0,3).map(x=>fTitle(x.r,x.k)).join("; ")}`:"");
+      if(I.bul)return `${APP} — "${nm}" konusunun geçtiği fıkralar:\n`+hitsP.slice(0,6).map(x=>"- "+fTitle(x.r,x.k)+(x.kh.length?` · kanıt: ${x.kh.slice(0,4).join(", ")}`:"")).join("\n");
+      if(I.kanit){const ks=SR[top.r].i[top.k].kanit.filter(([n])=>n&&top.kh.includes(n));return pre+(ks.length?`${APP} — ${fTitle(top.r,top.k)}\n**Talep edilebilecek kanıtlar**\n`+ks.map(([n,x])=>`- ${kLabel(top.r,n)}: ${cut(String(x).replace(/\n/g," "),170)}`).join("\n"):ansKanitFikra(top.r,top.k))+others}
+      return pre+ansFikra(top.r,top.k,I.qs?"qs":"how")+others}}
   // Madde bulma
   if(I.bul&&!I.def){
     if(I.rel){const rl=searchRel(toks);if(rl.length&&rl[0].hit===toks.length)return ansRel(rl[0].e)}
