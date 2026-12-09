@@ -15591,7 +15591,7 @@ const KN=x=>x==="B"?"BDDK":x==="S"?"SPK":x;
 /* ---------- Metin normalleştirme ---------- */
 const TRM={"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"};
 const nz=s=>" "+String(s??"").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g,c=>TRM[c]).replace(/[’'`´]/g," ").replace(/[^a-z0-9.]+/g," ").replace(/\.(?!\d)/g," ").replace(/\s+/g," ").trim()+" ";
-const STOP=new Set("ne neler nedir nedirler nasil bu bunu bunun buna bunda buradaki burada su sunu bir ve veya ile icin sorayim sorsam sorarim mi mu mi midir midir da de ki ya hangi hangisi olarak olan olur olmali gibi daha cok en kisa kisaca biraz bana beni bize benim sen sana lutfen acaba peki tamam yani hem ama fakat ise eger her tum butun icinde uzerinde arasindaki arasinda fark farki farklari farklar karsilastir vs nedir demek demektir anlama anlami anlamina geliyor gelir tanimi tanim tanimla acikla aciklar anlat anlatir anlatin ozetle ozet kontrol kontrolu kontrolde kontroller kontrollerde kontrolleri kontrolunu edilir edilmeli ederim etmeliyim etmek yapilir yapmaliyim yapmali yapilmali bakmaliyim bakilir bakmali bakarim nelere neye neyi sor soru sorular sorulari soruyu sormaliyim sorabilirim sorulur toplanti toplantida toplantisinda madde maddesi maddede fikra fikrasi fikrada kanit kaniti kanitin kanitlar kanitlari kanitta bddk spk denetim denetimi denetimde denetci denetciler kullan kullanabilirim kullanilir kullanilabilir yerde yerlerde nerede sayfa sayfadaki secili actigim istiyor ister yeterli yetersiz ek bilgi gerekli degerlendir degerlendirme ornek metin metni yaz yazmaliyim iliskili baska var yok olmasi olursa istemeliyim isteyebilirim istenmeli istenir talep belge belgeler belgeleri dokuman bul bulur bulabilir denetlenir denetlenmeli denetlerim denetlemeliyim denetlemek denetle maddeler maddeleri maddelerde fikralar fikralarda fikralari ilgili konu konusu konusunda hakkinda nerede".split(" "));
+const STOP=new Set("ne neler nedir nedirler nasil bu bunu bunun buna bunda buradaki burada su sunu bir ve veya ile icin sorayim sorsam sorarim mi mu mi midir midir da de ki ya hangi hangisi olarak olan olur olmali gibi daha cok en kisa kisaca biraz bana beni bize benim sen sana lutfen acaba peki tamam yani hem ama fakat ise eger her tum butun icinde uzerinde arasindaki arasinda fark farki farklari farklar karsilastir vs nedir demek demektir anlama anlami anlamina geliyor gelir tanimi tanim tanimla acikla aciklar anlat anlatir anlatin ozetle ozet kontrol kontrolu kontrolde kontroller kontrollerde kontrolleri kontrolunu edilir edilmeli ederim etmeliyim etmek yapilir yapmaliyim yapmali yapilmali bakmaliyim bakilir bakmali bakarim nelere neye neyi sor soru sorular sorulari soruyu sormaliyim sorabilirim sorulur toplanti toplantida toplantisinda madde maddesi maddede fikra fikrasi fikrada kanit kaniti kanitin kanitlar kanitlari kanitta bddk spk denetim denetimi denetimde denetci denetciler kullan kullanabilirim kullanilir kullanilabilir yerde yerlerde nerede sayfa sayfadaki secili actigim istiyor ister yeterli yetersiz ek bilgi gerekli degerlendir degerlendirme ornek metin metni yaz yazmaliyim iliskili baska var yok olmasi olursa istemeliyim isteyebilirim istenmeli istenir talep belge belgeler belgeleri dokuman bul bulur bulabilir geciyor gecer gecen gecmektedir geciyorlar denetlenir denetlenmeli denetlerim denetlemeliyim denetlemek denetle maddeler maddeleri maddelerde fikralar fikralarda fikralari ilgili konu konusu konusunda hakkinda nerede".split(" "));
 const SUF="lerinin larinin lerinde larinda lerine larina lerini larini lerden lardan lerde larda leri lari ler lar sinin sinda sinde sina sine sini inin unun nin nun ndan nden inda inde unda unde nda nde dan den tan ten ini unu ina une da de ta te in un yi yu ya ye si su i u a e".split(" ");
 const stemOf=t=>{if(t.length<=4)return t;let w=t,ch=true;while(ch){ch=false;for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3){w=w.slice(0,-x.length);ch=true;break}}return w};
 const hasTok=(hay,t)=>{const st=stemOf(t);if(st.length<=2)return hay.includes(" "+t+" ");if(st==="sifr"||st==="sifre")return / sifre(?!le)/.test(hay);return hay.includes(" "+st)};
@@ -15661,7 +15661,7 @@ const GEN=[
  ["Honeypot",["honeypot","bal kupu"],"Saldırganları çekmek ve davranışlarını izlemek için kurulan tuzak sistemdir."],
  ["Botnet",["botnet"],"Zararlı yazılımla ele geçirilmiş ve uzaktan yönetilen cihazlar ağıdır; DDoS saldırılarında sık kullanılır."],
  ["Sosyal mühendislik",["sosyal muhendislik","social engineering"],"İnsanları kandırarak bilgi veya erişim elde etme yöntemidir (oltalama e-postası, sahte telefon araması vb.). Farkındalık eğitimleri ve testlerle ölçülür.","sosyal muhendislik"],
- ["Any-Any kural",["any any","any-any","any/any","any kural"],"Kaynak, hedef ve servis alanlarında \"any\" (herhangi biri) yazan firewall kuralıdır. Her yerden her yere her trafiğe izin verdiği için firewall'un koruma görevini fiilen devre dışı bırakır; denetimde en yüksek riskli kural tiplerinden biri sayılır."],
+ ["Any-Any kural",["any any","any-any","any/any","any kural","any all","any"],"Kaynak, hedef ve servis alanlarında \"any\" (herhangi biri) yazan firewall kuralıdır. Her yerden her yere her trafiğe izin verdiği için firewall'un koruma görevini fiilen devre dışı bırakır; denetimde en yüksek riskli kural tiplerinden biri sayılır."],
  ["Firewall (güvenlik duvarı)",["firewall","guvenlik duvari"],"Ağlar arasında geçen trafiği önceden tanımlanmış kurallara göre kontrol eden cihaz veya yazılımdır. Kural tablosu yukarıdan aşağı okunur; eşleşen ilk kural uygulanır, hiçbiri eşleşmezse trafik genelde reddedilir."],
  ["VPN",["vpn","sanal ozel ag"],"İnternet gibi güvensiz bir ağ üzerinden şifreli bir \"tünel\" kurarak uzaktaki kullanıcının veya şubenin kurum ağına güvenli bağlanmasını sağlar. Kullanıcı VPN'leri (SSL VPN) ve iki lokasyonu bağlayan site-to-site VPN'ler (IPsec) en yaygın türlerdir."],
  ["IDS",["ids","saldiri tespit"],"Saldırı tespit sistemi. Ağ trafiğini izler, şüpheli bir şey görürse alarm üretir ama trafiği kendisi durdurmaz."],
@@ -15735,6 +15735,197 @@ const CMP=[
  [["antivirus"],["edr"],"**Antivirüs** bilinen zararlıları çoğunlukla imza ile yakalar. **EDR** bunun üzerine bilgisayardaki davranışları izler, olayın nasıl geliştiğini kaydeder ve cihazı ağdan izole etmek gibi müdahalelere izin verir."],
  [["ids"],["siem"],"**IDS** ağ trafiğini izleyip saldırı belirtisi arar. **SIEM** IDS dahil birçok kaynaktan gelen logları toplar ve ilişkilendirir. IDS bir alarm kaynağı, SIEM ise alarmların toplandığı ve yorumlandığı merkezdir."],
  [["mfa"],["sso"],"**SSO** bir kez giriş yapıp birçok uygulamaya geçmeyi sağlar (kolaylık). **MFA** girişte ikinci bir doğrulama unsuru ister (güvenlik). Birbirinin alternatifi değildir; SSO girişinin MFA ile korunması beklenir."]
+];
+
+/* ---------- Ayrıntılı teknik terim sözlüğü (genel bilgi; mevzuat gerekliliği değildir) ----------
+   a: tanıma ifadeleri (doğrudan eşleştirmede de kullanılır), i: dolaylı ilişki ifadeleri */
+const RICH=[
+{ad:"VPN (Sanal Özel Ağ)",a:["vpn","ssl vpn","ipsec","sanal ozel ag"],i:["uzaktan erisim","uzaktan baglanti","uzak erisim"],
+ ne:"İnternet gibi güvensiz bir ağ üzerinden, uzaktaki bir kullanıcıyı veya şubeyi kurum ağına şifreli bir \"tünel\" ile bağlayan teknolojidir.",
+ nasil:"Kullanıcı bilgisayarındaki VPN istemcisi, kurumun VPN ağ geçidine (genelde firewall) bağlanır. Kimlik doğrulama başarılı olursa aradaki trafik şifrelenir ve kullanıcı iç ağdaymış gibi yetkili olduğu sistemlere erişir. Kullanıcı erişiminde çoğunlukla SSL VPN, iki lokasyon arasında IPsec (site-to-site) kullanılır.",
+ onem:"VPN, kurum ağına dışarıdan açılan en önemli kapılardan biridir. Parolası çalınmış bir hesap, MFA yoksa saldırganı doğrudan iç ağa sokabilir. Bu yüzden uzaktan erişimin kimlere verildiği, nasıl doğrulandığı ve nasıl izlendiği denetimin temel konularındandır.",
+ dikkat:["VPN girişinde MFA zorunlu mu, istisna hesap var mı?","VPN yetkisi olan kullanıcı listesi talep ve onay kayıtlarıyla eşleşiyor mu; ayrılan personel listede kalmış mı?","VPN kullanıcıları iç ağın tamamına mı, yalnızca ihtiyaç duyduğu sistemlere mi erişiyor (kural/grup bazlı kısıt)?","Bağlanan cihazın güncelliği veya kurum cihazı olup olmadığı kontrol ediliyor mu?","Oturum zaman aşımı ve eşzamanlı oturum sınırı var mı?","VPN bağlantı logları saklanıyor ve izleniyor mu?","Dış hizmet sağlayıcılara verilen VPN erişimleri süreli ve kayıt altında mı?"],
+ risk:["MFA olmadan yalnızca parola ile VPN erişimi","Kullanılmayan veya işten ayrılan kişilere ait aktif VPN hesapları","VPN kullanıcılarına iç ağda sınırsız erişim","Güncel olmayan VPN cihaz yazılımı (VPN ürünlerindeki açıklar sık istismar edilir)","Tedarikçilere süresiz ve izlenmeyen VPN erişimi"]},
+{ad:"PAM (Ayrıcalıklı Erişim Yönetimi)",a:["pam","ayricalikli erisim yonetimi","parola kasasi","privileged access"],i:["ayricalikli hesap","ayricalikli erisim","oturum kaydi","parola kasa"],
+ ne:"Sistem yöneticisi, veritabanı yöneticisi gibi yüksek yetkili (ayrıcalıklı) hesapların kullanımını merkezi olarak kontrol eden çözümdür.",
+ nasil:"Ayrıcalıklı hesapların parolaları bir kasada (vault) saklanır ve düzenli olarak otomatik değiştirilir. Yönetici, sisteme doğrudan değil PAM üzerinden bağlanır. Erişim talebi onaya bağlanabilir, oturumlar kaydedilir (video/komut kaydı) ve parola kullanıcıya hiç gösterilmeyebilir.",
+ onem:"Ayrıcalıklı hesaplar ele geçirildiğinde tüm sistem kontrolü kaybedilebilir. PAM, bu hesapların kim tarafından, ne zaman ve ne amaçla kullanıldığını izlenebilir kılar; görevler ayrılığı ve hesap verebilirlik için önemli bir kontroldür.",
+ dikkat:["Kritik sistemlerin (sunucu, veritabanı, ağ cihazı) PAM'e tanımlı olup olmadığı; PAM dışında doğrudan erişim yolu kalmış mı?","Parolaların kasada saklanıp otomatik değiştirildiği","Oturum kayıtlarının tutulduğu ve örneklem bazında incelendiği","PAM yöneticilerinin kendisinin kim olduğu ve nasıl izlendiği","Acil durum (break-glass) hesaplarının kullanımının kayıt altında olduğu"],
+ risk:["PAM kurulmuş ama sistemlerin bir kısmına doğrudan erişim hâlâ açık","Ortak (jenerik) yönetici hesaplarının kişiye bağlanmaması","Oturum kayıtlarının hiç incelenmemesi","PAM yönetici yetkisinin geniş bir gruba verilmesi"]},
+{ad:"SIEM (Güvenlik Bilgi ve Olay Yönetimi)",a:["siem","log yonetim sistemi","merkezi log"],i:["korelasyon","log yonetim","merkezi log","log takip"],
+ ne:"Farklı sistemlerin loglarını tek bir merkezde toplayan, ilişkilendiren ve şüpheli durumlarda uyarı üreten sistemdir.",
+ nasil:"Sunucu, firewall, veritabanı, uygulama gibi kaynaklar loglarını SIEM'e gönderir. SIEM bu kayıtları ortak bir formata çevirir, tanımlı korelasyon kurallarıyla (ör. kısa sürede çok sayıda başarısız giriş) olağandışı durumları tespit eder ve güvenlik ekibine (SOC) alarm üretir.",
+ onem:"Loglar yalnızca toplanıp bakılmazsa saldırılar fark edilmez. SIEM, log yönetiminin ve güvenlik izlemesinin merkezidir; denetçi hem log kapsamını hem de uyarıların gerçekten takip edildiğini sorgular.",
+ dikkat:["Kritik sistemlerin log kaynağı olarak SIEM'e bağlı olup olmadığı (kapsam listesi)","Log akışı kesildiğinde uyarı üretilip üretilmediği","Korelasyon kurallarının neleri kapsadığı ve güncelliği","Üretilen alarmların kayıt altına alınıp kapatıldığı","Logların değiştirilemez şekilde ve gerekli süre boyunca saklandığı","SIEM'e erişimi olan kullanıcıların sınırlı olduğu"],
+ risk:["Önemli sistemlerin SIEM'e bağlı olmaması","Kural tanımlanmamış, yalnızca log depolayan SIEM","Alarmların takip edilmemesi","Saat senkronizasyonu olmadığı için logların ilişkilendirilememesi"]},
+{ad:"DMZ (Arındırılmış Bölge)",a:["dmz","arindirilmis bolge"],i:["internete acik sunucu","segmentasyon","katmanli guvenlik"],
+ ne:"İnternete hizmet veren sunucuların (web, e-posta ağ geçidi, DNS vb.) konduğu, hem internetten hem de iç ağdan firewall ile ayrılmış ara ağ bölgesidir.",
+ nasil:"İnternetten gelen trafik yalnızca DMZ'deki sunuculara ve yalnızca gerekli portlardan izin alır. DMZ'deki sunucuların iç ağa erişimi de firewall kurallarıyla yalnızca zorunlu bağlantılarla sınırlanır.",
+ onem:"İnternete açık bir sunucu ele geçirilirse saldırganın doğrudan iç ağa geçmesini engelleyen temel mimari önlemdir. Katmanlı güvenliğin ve ağ ayrımının somut göstergesidir.",
+ dikkat:["Ağ topolojisinde DMZ'nin ayrı bir bölüm olarak görünmesi","İnternete açık sunucuların gerçekten DMZ'de olması (iç ağda internete açık sunucu kalmamış mı?)","DMZ'den iç ağa açılan firewall kurallarının dar ve gerekçeli olması","DMZ sunucularının sıkılaştırılmış ve güncel olması"],
+ risk:["İnternete açık sunucunun iç ağda durması","DMZ'den iç ağa geniş (any) izin veren kurallar","DMZ ile iç ağın aynı firewall arayüzünü paylaşması"]},
+{ad:"IPS (Saldırı Önleme Sistemi)",a:["ips","saldiri onleme"],i:["saldiri tespit","saldiri onleme","guvenlik profili"],
+ ne:"Ağ trafiğini inceleyip bilinen saldırı imzalarını veya şüpheli davranışları tespit ettiğinde trafiği engelleyen sistemdir.",
+ nasil:"Trafik IPS'in üzerinden geçer (inline). IPS paketleri imza veritabanıyla karşılaştırır; eşleşme olursa paketi düşürür, bağlantıyı keser ve log üretir. Günümüzde çoğunlukla firewall'un (NGFW) içinde bir güvenlik profili olarak çalışır.",
+ onem:"Firewall'un izin verdiği trafiğin içindeki saldırıları yakalar. Mevzuatlar saldırıları tespit ve önleme yeteneği beklediği için IPS'in varlığı kadar gerçekten engelleme modunda ve güncel çalışması önemlidir.",
+ dikkat:["IPS profilinin internete açık ve internete çıkan kurallara bağlı olması","IPS'in yalnızca izleme (detect) değil engelleme (prevent) modunda olması","İmza güncellemelerinin otomatik ve güncel olması, lisansın geçerliliği","IPS loglarının SIEM'e gönderilip izlenmesi","İstisna (whitelist) tanımlarının gerekçeli olması"],
+ risk:["IPS lisansı bitmiş veya imzalar güncellenmiyor","IPS yalnızca izleme modunda","IPS profili kuralların bir kısmına bağlanmamış","Çok sayıda imzanın gerekçesiz kapatılması"]},
+{ad:"IDS (Saldırı Tespit Sistemi)",a:["ids","saldiri tespit"],i:["saldiri tespit","saldiri girisim"],
+ ne:"Ağ veya sistem üzerindeki trafiği izleyip saldırı belirtisi gördüğünde alarm üreten, ancak trafiği kendisi durdurmayan sistemdir.",
+ nasil:"Genelde trafiğin bir kopyası (port aynalama/TAP) IDS'e gönderilir. IDS imza ve davranış analizleriyle şüpheli olayları tespit eder ve uyarı üretir; müdahale güvenlik ekibine kalır.",
+ onem:"IDS'in değeri, ürettiği uyarıların izlenmesine bağlıdır. Denetçi uyarıların kime gittiğini ve nasıl değerlendirildiğini sorgular.",
+ dikkat:["IDS'in hangi ağ bölümlerini izlediği (kapsam)","Uyarıların SIEM'e/SOC'a iletildiği ve kayıt altında kapatıldığı","İmzaların güncelliği"],
+ risk:["Uyarıların kimse tarafından izlenmemesi","Kritik ağ bölümlerinin IDS kapsamı dışında kalması","Aşırı yanlış alarm nedeniyle kuralların kapatılması"]},
+{ad:"HSM (Donanım Güvenlik Modülü)",a:["hsm","donanim guvenlik modulu"],i:["anahtar yonetim","kriptografik anahtar","sifreleme anahtar"],
+ ne:"Şifreleme anahtarlarını üreten, saklayan ve kullanan, anahtarın dışarı çıkarılmasına izin vermeyen kurcalamaya dayanıklı özel donanımdır.",
+ nasil:"Uygulamalar şifreleme veya imzalama işlemini HSM'e yaptırır; anahtar HSM içinde kalır. Yönetim işlemleri genelde birden fazla yetkilinin (ör. kart + PIN ile ikili kontrol) birlikte işlem yapmasını gerektirir.",
+ onem:"Kart, PIN, dijital imza gibi kritik işlemlerde kullanılan anahtarların gizliliği HSM'e bağlıdır. Anahtar yönetimi zayıfsa şifreleme anlamını yitirir.",
+ dikkat:["Hangi uygulamaların hangi anahtarları HSM'de tuttuğu (şifreleme envanteri)","HSM yönetici rollerinin ayrılığı ve ikili kontrol","Anahtar yaşam döngüsü: üretim, yedekleme, yenileme, imha kayıtları","HSM erişim ve işlem logları","Yedek HSM veya felaket merkezi kurulumu"],
+ risk:["Anahtarların HSM dışında, uygulama sunucusunda veya dosyada tutulması","HSM yönetiminin tek kişiye bağlı olması","Anahtar yenileme sürelerinin takip edilmemesi"]},
+{ad:"Firewall (Güvenlik Duvarı)",a:["firewall","guvenlik duvari"],i:["dmz","segmentasyon","erisim kural"],
+ ne:"Ağlar arasındaki trafiğe, tanımlı kurallara göre izin veren veya engelleyen cihaz ya da yazılımdır.",
+ nasil:"Her kural kaynak, hedef, servis (port) ve aksiyon (izin/red) içerir. Kurallar yukarıdan aşağı okunur, trafiğe eşleşen ilk kural uygulanır; hiçbiri eşleşmezse son kural (örtük red) trafiği engeller. Yeni nesil firewall'lar (NGFW) IPS, web filtresi ve VPN gibi özellikleri de içerir.",
+ onem:"Ağ güvenliğinin temel kontrolüdür. Yanlış veya aşırı geniş bir kural, diğer tüm önlemleri boşa çıkarabilir; bu yüzden kural setinin dar, gerekçeli ve güncel olması denetimde ayrıntılı incelenir.",
+ dikkat:["Kaynak, hedef ve servisi aynı anda any olan izin kuralları","Her kuralda talep/gerekçe açıklaması","Uzun süredir kullanılmayan (hit count 0) kurallar","İnternet yönlü kurallarda IPS ve log ayarı","Kural değişikliklerinin onaylı değişiklik kayıtlarıyla eşleşmesi","Firewall yönetim arayüzüne erişimin kısıtlı ve MFA'lı olması","Firewall yazılımının güncelliği"],
+ risk:["Any-any kurallar","Açıklamasız veya sahipsiz kurallar","Periyodik kural gözden geçirmesi yapılmaması","Yönetim arayüzünün internete açık olması","Loglama kapalı kurallar"]},
+{ad:"MFA (Çok Faktörlü Doğrulama)",a:["mfa","cok faktorlu","cok bilesenli","iki faktorlu","2fa"],i:["otp","token","ek dogrulama"],
+ ne:"Girişte birbirinden bağımsız en az iki unsurun istenmesidir: bilinen (parola), sahip olunan (telefon, token) veya biyometrik (parmak izi, yüz).",
+ nasil:"Kullanıcı parolasını girdikten sonra ikinci unsur istenir: telefondaki uygulamada üretilen kod, push onayı, SMS kodu veya donanım anahtarı. İkinci unsur olmadan oturum açılmaz.",
+ onem:"Parola sızıntıları çok yaygın olduğu için uzaktan erişim, ayrıcalıklı hesaplar ve müşteri işlemleri için MFA en etkili kontrollerden biridir.",
+ dikkat:["MFA'nın gerçekten zorunlu olduğu; istisna kullanıcı veya grup olup olmadığı","İki unsurun birbirinden bağımsız olması (aynı cihazda parola ve kod riskleri)","MFA cihazı kaybı/değişiminde kimlik teyidi süreci","MFA kapsamı: VPN, yönetici erişimi, e-posta, bulut panelleri"],
+ risk:["MFA istisnası tanımlanmış servis veya yönetici hesapları","Yalnızca SMS kullanılması ve SIM değişikliği riskinin yönetilmemesi","Ayrıcalıklı erişimlerde MFA olmaması"]},
+{ad:"VLAN (Sanal Yerel Ağ)",a:["vlan"],i:["segmentasyon","ag bolum"],
+ ne:"Tek bir fiziksel switch altyapısını mantıksal olarak birbirinden ayrı ağlara bölme yöntemidir.",
+ nasil:"Her switch portu veya cihaz bir VLAN numarasına atanır. Farklı VLAN'lardaki cihazlar birbiriyle doğrudan konuşamaz; trafik bir yönlendirici veya firewall üzerinden geçmek zorunda kalır ve orada kurallarla kontrol edilir.",
+ onem:"Ağ segmentasyonunun en yaygın aracıdır. Kullanıcı, sunucu, yönetim, misafir ağlarının ayrılması saldırının yayılmasını sınırlar.",
+ dikkat:["Topolojideki ağ bölümlerinin VLAN karşılıklarının bulunması","VLAN'lar arası trafiğin firewall'dan geçmesi ve kuralların dar olması","Misafir ve kablosuz ağların iç ağdan ayrı VLAN'da olması","Yönetim ağının ayrı tutulması"],
+ risk:["VLAN'lar arası yönlendirmenin firewall'suz, serbest olması","Tüm cihazların tek düz ağda (flat network) olması","Kullanılmayan switch portlarının aktif bırakılması"]},
+{ad:"NAT (Ağ Adresi Dönüşümü)",a:["nat","dnat","snat","port yonlendirme","adres donusumu","vip"],i:["internete acik","port yonlendirme"],
+ ne:"İç ağdaki özel IP adreslerini, dışarıya çıkarken veya dışarıdan gelen trafikte başka bir IP adresine çeviren mekanizmadır.",
+ nasil:"Çıkışta (SNAT) birçok iç cihaz tek bir genel IP ile internete çıkar. Girişte (DNAT/port yönlendirme/VIP) genel IP'nin belirli bir portu iç ağdaki bir sunucuya yönlendirilir; böylece o sunucu internetten erişilebilir hâle gelir.",
+ onem:"Her DNAT veya port yönlendirme, bir iç sistemi internete açmak demektir. Denetçi, dışarıya açılan her servisin bilinçli, gerekçeli ve korunmuş olduğunu doğrular.",
+ dikkat:["Dışarıya açılan tüm NAT/VIP tanımlarının listesi ve iş gerekçesi","Bu servislerin DMZ'de olup olmadığı","Açılan portların gerekli olanla sınırlı olması (ör. RDP, veritabanı portlarının internete açık olmaması)","İlgili firewall kurallarında IPS ve log olması"],
+ risk:["İç ağdaki sunucunun port yönlendirmeyle doğrudan internete açılması","Unutulmuş test veya geçici NAT tanımları","Yönetim portlarının (RDP, SSH) internete açık olması"]},
+{ad:"WAF (Web Uygulama Güvenlik Duvarı)",a:["waf","web uygulama guvenlik duvari"],i:["internete acik uygulama","enjeksiyon"],
+ ne:"Web uygulamalarına gelen HTTP/HTTPS isteklerini inceleyip uygulama seviyesindeki saldırıları engelleyen güvenlik katmanıdır.",
+ nasil:"İstekler uygulamaya ulaşmadan önce WAF'tan geçer. WAF, SQL enjeksiyonu, XSS gibi saldırı kalıplarını kural ve imzalarla yakalar, isteği engeller ve loglar.",
+ onem:"İnternet bankacılığı ve müşteri portalları gibi internete açık uygulamalar en çok saldırı alan sistemlerdir; ağ firewall'u bu saldırıları göremez.",
+ dikkat:["İnternete açık uygulamaların WAF arkasında olması","WAF'ın engelleme modunda olması","Kural istisnalarının gerekçeli olması","WAF loglarının izlenmesi"],
+ risk:["WAF'ın yalnızca izleme modunda çalışması","Bazı uygulamaların WAF'ı atlayan doğrudan erişiminin olması"]},
+{ad:"EDR / Antivirüs",a:["edr","antivirus","zararli yazilim koruma","uc nokta"],i:["zararli yazilim","virus"],
+ ne:"Bilgisayar ve sunucuları zararlı yazılımlara karşı koruyan yazılımlardır. Antivirüs bilinen zararlıları imzayla yakalar; EDR bunun üzerine şüpheli davranışları izler ve müdahale imkânı verir.",
+ nasil:"Her cihaza bir ajan kurulur. Ajan dosyaları ve süreçleri tarar, merkezi konsola durum ve uyarı gönderir. EDR ayrıca olay geçmişini kaydeder ve gerektiğinde cihazı ağdan izole edebilir.",
+ onem:"Fidye yazılımı ve benzeri saldırılara karşı uç noktadaki temel korumadır. Ajanın kurulu, güncel ve çalışır olduğu tüm cihazlar için doğrulanmalıdır.",
+ dikkat:["Konsoldaki cihaz sayısının envanterdeki cihaz sayısıyla karşılaştırılması","İmza/ajan güncellik durumu ve uzun süredir bağlanmayan cihazlar","Kullanıcının korumayı kapatıp kapatamadığı","Uyarıların izlenmesi ve kapatılması","Hariç tutulan klasör/süreç listesinin gerekçesi"],
+ risk:["Ajanı kurulu olmayan veya güncel olmayan cihazlar","Geniş istisna (exclusion) tanımları","Uyarıların incelenmemesi"]},
+{ad:"DLP (Veri Sızıntısı Önleme)",a:["dlp","veri sizintisi onleme"],i:["veri sizintisi","veri kacag","tasinabilir medya"],
+ ne:"Hassas verinin e-posta, USB, web, bulut gibi kanallarla kurum dışına çıkmasını tespit eden veya engelleyen sistemdir.",
+ nasil:"Hassas veri tipleri (kart numarası, TCKN, müşteri bilgisi) kural olarak tanımlanır. DLP ajanı veya ağ geçidi içerikleri tarar; eşleşmede uyarır, engeller veya onaya gönderir.",
+ onem:"Müşteri sırrı ve kişisel verilerin korunması yükümlülükleri açısından veri çıkış kanallarının kontrolü önemlidir.",
+ dikkat:["Hangi kanalların (e-posta, USB, web) kapsandığı","Kuralların engelleme mi izleme modunda mı olduğu","Olayların incelenip kapatıldığı","İstisna kullanıcıların gerekçesi"],
+ risk:["DLP'nin yalnızca izleme modunda ve olayların incelenmemesi","Bazı çıkış kanallarının kapsam dışında kalması"]},
+{ad:"NAC (Ağ Erişim Kontrolü)",a:["nac","802.1x","ag erisim kontrol"],i:["yetkisiz cihaz","yetkisiz erisim noktasi"],
+ ne:"Ağa bağlanmak isteyen cihazın kimliğini ve uygunluğunu kontrol edip yalnızca izin verilen cihazları ağa alan mekanizmadır.",
+ nasil:"Cihaz switch portuna veya kablosuz ağa bağlandığında 802.1X ile sertifika/kullanıcı doğrulaması yapılır; uygunluk kontrolü (antivirüs, yama) da yapılabilir. Tanınmayan cihazlar misafir/karantina ağına alınır veya engellenir.",
+ onem:"Fiziksel olarak binaya giren birinin iç ağa kablo takarak bağlanmasını engeller; iç ağ güvenliğinin önemli bir katmanıdır.",
+ dikkat:["NAC'ın tüm lokasyon ve portlarda etkin olması","İstisna (MAC bypass) cihaz listesinin gerekçesi","Tanınmayan cihazların gerçekten engellendiği"],
+ risk:["Geniş MAC istisna listeleri","Yalnızca izleme modunda çalışan NAC","Bazı katların/şubelerin kapsam dışında kalması"]},
+{ad:"SSO (Tek Oturum Açma)",a:["sso","tek oturum"],i:["merkezi kimlik","tek oturum"],
+ ne:"Kullanıcının bir kez kimlik doğrulayıp yetkili olduğu birçok uygulamaya tekrar parola girmeden erişmesini sağlayan yapıdır.",
+ nasil:"Uygulamalar kimlik doğrulamayı merkezi bir kimlik sağlayıcıya (ör. Active Directory, SAML/OIDC servisi) devreder. Kullanıcı oturum açtığında sağlayıcı bir oturum belirteci verir; diğer uygulamalar bu belirteci kabul eder.",
+ onem:"Kullanıcı yönetimini merkezileştirir; ancak tek hesabın ele geçirilmesi birçok sisteme erişim demektir.",
+ dikkat:["SSO girişinin MFA ile korunması","İşten ayrılan kullanıcının merkezi hesabı kapatıldığında tüm uygulamalara erişiminin kesilmesi","SSO dışında kalan yerel hesaplar"],
+ risk:["MFA'sız SSO","SSO'ya bağlı olmayan uygulamalarda kapatılmayan yerel hesaplar"]},
+{ad:"Active Directory (AD)",a:["active directory","domain controller","etki alani"],i:["grup ilkesi","gpo","ldap","etki alani"],
+ ne:"Windows ortamlarında kullanıcı, bilgisayar ve grupların merkezi olarak yönetildiği dizin hizmetidir.",
+ nasil:"Kullanıcılar etki alanına (domain) giriş yapar; kimlik doğrulama Domain Controller'larda gerçekleşir. Parola politikası, hesap kilitleme, ekran kilidi gibi ayarlar Grup İlkesi (GPO) ile merkezi uygulanır.",
+ onem:"Kurumdaki erişimin büyük bölümü AD hesaplarına dayanır. Domain Admin gibi yüksek yetkili grupların ele geçirilmesi tüm ağın kontrolünün kaybı anlamına gelir.",
+ dikkat:["Domain Admin ve diğer yüksek yetkili grupların üyeleri","Parola ve kilitleme politikası ayarları (GPO çıktısı)","Pasif, süresiz parolalı ve ayrılan personele ait hesaplar","Servis hesaplarının yetkileri","Domain Controller'ların güncelliği ve logları"],
+ risk:["Yüksek yetkili gruplarda gereksiz üyeler","Parolası hiç değişmeyen servis/yönetici hesapları","Ayrılan personelin aktif hesapları"]},
+{ad:"Log (İz Kaydı) Yönetimi",a:["log","iz kaydi","iz kayitlari"],i:["denetim izi","zaman damgasi"],
+ ne:"Sistemlerde kimin, ne zaman, ne yaptığını gösteren kayıtların üretilmesi, toplanması, saklanması ve izlenmesidir.",
+ nasil:"Sistemler olayları (giriş, yetki değişikliği, işlem) log olarak üretir. Loglar merkezi bir log sunucusuna veya SIEM'e aktarılır, değiştirilemez şekilde saklanır ve kurallarla izlenir.",
+ onem:"Bir olayın sonradan araştırılabilmesi, sorumluluğun belirlenebilmesi ve delil niteliği taşıması logların eksiksiz ve güvenilir olmasına bağlıdır.",
+ dikkat:["Hangi sistemlerin hangi olayları logladığı (kapsam)","Logların merkezi toplanması ve değiştirilemezliği (bütünlük)","Saklama süresi","Log akışı kesildiğinde uyarı","Zaman senkronizasyonu","Loglara erişimin kısıtlı olması"],
+ risk:["Kritik sistemlerde loglamanın kapalı olması","Logların yalnızca kaynak sistemde tutulup silinebilmesi","Saklama süresinin yetersiz olması","Logların hiç incelenmemesi"]},
+{ad:"Yedekleme",a:["yedekleme","yedek","backup"],i:["geri donus test","geri yukleme","yedekten"],
+ ne:"Verinin ve sistemlerin kaybolmaya veya bozulmaya karşı kopyasının alınmasıdır.",
+ nasil:"Yedekleme yazılımı tanımlı çizelgeye göre (tam, artımlı) verinin kopyasını alır ve disk, teyp veya bulut ortamına yazar. Yedeklerin bir kopyası farklı bir lokasyonda (off-site) tutulur; düzenli geri dönüş testleriyle kullanılabilirliği denenir.",
+ onem:"Fidye yazılımı, donanım arızası veya felaket sonrası işin devam edebilmesi yedeklere bağlıdır; ancak test edilmemiş yedek güvence sağlamaz.",
+ dikkat:["Yedekleme çizelgesinin kritik sistemleri kapsaması ve RPO ile uyumu","Başarısız yedeklerin takibi","Geri dönüş testlerinin yapılması ve sonuçları","Yedeklerin farklı lokasyonda ve şifreli tutulması","Yedeklere erişimin kısıtlı olması (fidye yazılımına karşı)"],
+ risk:["Geri dönüş testinin hiç yapılmaması","Yedeklerin üretim ağıyla aynı yerde ve silinebilir olması","Başarısız yedeklerin fark edilmemesi"]},
+{ad:"Şifreleme",a:["sifreleme","kriptograf","encryption"],i:["anahtar yonetim","hsm","tls"],
+ ne:"Veriyi bir anahtar yardımıyla okunamaz hâle getirmek ve yalnızca anahtar sahibinin geri açabilmesini sağlamaktır.",
+ nasil:"Simetrik şifrelemede (ör. AES) aynı anahtar şifreler ve çözer; asimetrik şifrelemede (ör. RSA) açık anahtarla şifrelenen veri yalnızca özel anahtarla çözülür. Veri iletimde (TLS) ve saklamada (disk, veritabanı) şifrelenebilir.",
+ onem:"Hassas verinin gizliliği şifrelemeye, şifrelemenin güvenliği de algoritmanın güncelliği ve anahtar yönetimine bağlıdır.",
+ dikkat:["Hassas verinin iletimde ve saklamada şifrelendiği","Kullanılan algoritma ve anahtar uzunluklarının güncel olması (zayıf algoritma kalmamış mı?)","Anahtarların güvenli saklanması ve yenilenmesi","Şifreleme envanterinin tutulması"],
+ risk:["Eski/zayıf algoritmalar (DES, MD5, SHA-1, TLS 1.0)","Anahtarların düz metin olarak dosyada tutulması","Anahtar yenileme takibinin yapılmaması"]},
+{ad:"TLS / SSL",a:["tls","ssl","https"],i:["guncel protokol","guvenli protokol"],
+ ne:"İki sistem arasındaki iletişimi şifreleyen ve sunucunun kimliğini sertifikayla doğrulayan protokoldür; HTTPS bunun web'deki kullanımıdır.",
+ nasil:"Bağlantı başında taraflar desteklenen sürüm ve şifreleme takımlarında anlaşır, sunucu sertifikasını sunar, ardından oturum anahtarıyla trafik şifrelenir.",
+ onem:"Müşteri ve sistemler arası veri iletiminin gizliliği buna dayanır. Eski sürümler bilinen zafiyetler içerir.",
+ dikkat:["SSL ve TLS 1.0/1.1'in kapalı olması","Sertifikaların geçerlilik süresi ve güvenilir otoriteden alınması","Zayıf şifreleme takımlarının kapalı olması"],
+ risk:["Eski protokollerin açık kalması","Süresi dolmuş veya kendinden imzalı sertifikalar"]},
+{ad:"Sızma Testi",a:["sizma testi","pentest","penetrasyon testi"],i:["guvenlik testi"],
+ ne:"Uzmanların gerçek bir saldırganın yöntemleriyle sistemlere izinli ve kontrollü olarak girmeye çalıştığı güvenlik testidir.",
+ nasil:"Kapsam ve kurallar belirlenir; test ekibi açıkları bulur ve kullanmaya çalışır, ne kadar ilerleyebildiğini raporlar. Bulgular önem derecesine göre sınıflandırılır, kurum giderir ve doğrulama testi yapılır.",
+ onem:"Kontrollerin gerçek saldırı karşısında ne kadar etkili olduğunu gösterir; bulguların kapatılması süreci denetimde özellikle izlenir.",
+ dikkat:["Test kapsamının kritik ve internete açık sistemleri içermesi","Testi yapan firmanın bağımsızlığı ve yetkinliği","Bulguların takibi ve kapatma kanıtları","Doğrulama (re-test) sonuçları","Test sıklığı"],
+ risk:["Kapsamın dar tutulması","Kritik bulguların uzun süre açık kalması","Doğrulama testinin yapılmaması"]},
+{ad:"Zafiyet (Açıklık) Taraması",a:["zafiyet taramasi","aciklik taramasi","zafiyet tarama","vulnerability scan"],i:["guvenlik acig","kritik acik"],
+ ne:"Otomatik araçlarla sistemlerdeki bilinen güvenlik açıklarının ve eksik yamaların düzenli olarak tespit edilmesidir.",
+ nasil:"Tarayıcı, tanımlı IP aralıklarındaki sistemlere bağlanır (tercihen kimlik bilgisiyle) ve sürüm/ayar bilgilerini açık veritabanıyla karşılaştırarak bulgu listesi üretir.",
+ onem:"Yama ve açıklık yönetiminin ne kadar etkili olduğunu ölçer; sızma testinden daha sık yapılır.",
+ dikkat:["Tarama kapsamının tüm envanteri içermesi","Tarama sıklığı","Kritik bulguların kapatılma süreleri","Tekrarlayan bulgular"],
+ risk:["Bazı ağ bölümlerinin taranmaması","Kritik açıkların aylarca açık kalması"]},
+{ad:"Yama Yönetimi",a:["yama","patch","guvenlik guncellemesi"],i:["destek sonu","guvenlik acig"],
+ ne:"Üreticilerin yayımladığı güvenlik güncellemelerinin takip edilip test edilerek sistemlere zamanında uygulanması sürecidir.",
+ nasil:"Yeni yamalar izlenir, kritikliğine göre önceliklendirilir, test ortamında denenir ve değişiklik onayıyla üretime uygulanır. Uygulama durumu yama yönetim aracıyla raporlanır.",
+ onem:"Saldırıların büyük bölümü yaması çıkmış bilinen açıkları kullanır; yama gecikmesi doğrudan risktir.",
+ dikkat:["Kritik yamaların uygulanma süreleri","Yaması uygulanmayan sistemlerin gerekçesi ve telafi edici önlemler","Desteği bitmiş (EoL) sistemler","Yama durum raporlarının envanterle karşılaştırılması"],
+ risk:["Desteği bitmiş işletim sistemleri","Kritik yamaların uzun süre uygulanmaması","Ağ cihazları ve uygulamaların yama kapsamı dışında kalması"]},
+{ad:"DDoS (Dağıtık Hizmet Dışı Bırakma)",a:["ddos","dos saldiri","hizmet disi birakma"],i:["temizleme hizmet","hizmet kesintisi"],
+ ne:"Çok sayıda kaynaktan aynı anda yoğun trafik göndererek bir hizmeti erişilemez hâle getirme saldırısıdır.",
+ nasil:"Saldırgan genellikle ele geçirilmiş cihazlardan (botnet) hedefe trafik yağdırır. Korunma çoğunlukla internet servis sağlayıcısı veya özel temizleme (scrubbing) hizmetiyle trafiğin filtrelenmesiyle yapılır.",
+ onem:"İnternet bankacılığı gibi hizmetlerin erişilebilirliği doğrudan etkilenir.",
+ dikkat:["DDoS koruma hizmeti sözleşmesi ve kapsamı","Koruma testleri veya tatbikat sonuçları","Saldırı anında devreye alma prosedürü"],
+ risk:["Korumanın yalnızca bazı IP bloklarını kapsaması","Hiç test edilmemiş koruma"]},
+{ad:"Proxy / Web Filtresi",a:["proxy","web filtre","url filtre"],i:["web filtre","zararli site"],
+ ne:"Kullanıcıların internete erişimini aracı bir sunucu üzerinden geçirip filtreleyen ve kayıt altına alan yapıdır.",
+ nasil:"Tarayıcı trafiği proxy'e yönlendirilir; proxy kategori ve itibar listelerine göre siteleri engeller, gerekiyorsa SSL inceleme yapar ve erişimleri loglar.",
+ onem:"Zararlı sitelere erişimi ve veri sızıntısını azaltır, internet kullanımını izlenebilir kılar.",
+ dikkat:["Proxy'yi atlayarak doğrudan internete çıkış yolu olup olmadığı","Engellenen kategoriler","İstisna kullanıcılar","Logların saklanması"],
+ risk:["Firewall'da proxy dışında doğrudan internet çıkışına izin verilmesi","Geniş istisna grupları"]},
+{ad:"SOC (Güvenlik Operasyon Merkezi)",a:["soc","guvenlik operasyon merkezi","some"],i:["olay mudahale","guvenlik izleme"],
+ ne:"Güvenlik uyarılarını sürekli izleyen, olayları analiz eden ve ilk müdahaleyi yapan ekip ve süreçtir.",
+ nasil:"SIEM ve diğer güvenlik araçlarından gelen uyarılar SOC analistleri tarafından değerlendirilir; gerçek olaylar kayıt açılarak müdahale ekibine aktarılır. Kurum içi veya dış hizmet (MSSP) olarak kurulabilir.",
+ onem:"Uyarıların gerçekten takip edildiğinin göstergesidir; tespit ve müdahale süreleri saldırının etkisini belirler.",
+ dikkat:["Çalışma saatleri (7/24 mü?)","Uyarı ve olay kayıtlarının kapanış süreleri","Olay müdahale planıyla bağlantı","Dış hizmetse sözleşme ve raporlama"],
+ risk:["Mesai dışında izleme olmaması","Uyarıların kayıt açılmadan kapatılması"]},
+{ad:"Segmentasyon (Ağ Ayrımı)",a:["segmentasyon","segment","ag bolumu","ag ayrimi"],i:["vlan","dmz","izolasyon"],
+ ne:"Ağı, güvenlik ihtiyacı farklı olan bölümlere ayırmak ve bölümler arası trafiği kontrol etmektir.",
+ nasil:"Kullanıcı, sunucu, yönetim, DMZ, misafir gibi bölümler VLAN veya ayrı arayüzlerle ayrılır; aralarındaki trafik firewall kurallarıyla yalnızca gerekli olanla sınırlanır.",
+ onem:"Bir bilgisayar ele geçirildiğinde saldırganın kritik sistemlere yayılmasını zorlaştırır.",
+ dikkat:["Topolojide kritik sistemlerin ayrı segmentte olması","Segmentler arası kuralların dar olması","Yönetim ağının ayrılması"],
+ risk:["Düz (flat) ağ","Segmentler arası any kurallar"]},
+{ad:"PKI / Dijital Sertifika",a:["pki","sertifika","acik anahtar altyapisi"],i:["e imza","elektronik imza","sertifika otoritesi"],
+ ne:"Sistemlerin ve kişilerin kimliğini dijital sertifikalarla doğrulayan açık anahtar altyapısıdır.",
+ nasil:"Bir sertifika otoritesi (CA), sahibinin açık anahtarını imzalayarak sertifika üretir. Karşı taraf bu imzayı doğrulayarak sertifikaya güvenir. HTTPS, e-imza, VPN sertifikaları bu altyapıyı kullanır.",
+ onem:"Sertifikaların süresinin dolması hizmet kesintisine, özel anahtarların korunmaması kimlik taklidine yol açabilir.",
+ dikkat:["Sertifika envanteri ve bitiş tarihlerinin takibi","Özel anahtarların korunması","İptal edilen sertifikaların yönetimi"],
+ risk:["Süresi dolmuş sertifikalar","Takip edilmeyen sertifikalar"]},
+{ad:"NTP (Zaman Senkronizasyonu)",a:["ntp","zaman senkronizasyon"],i:["zaman damgasi","zaman kaynag","saat senkron"],
+ ne:"Sistem saatlerini merkezi ve güvenilir bir zaman kaynağına eşitleyen protokoldür.",
+ nasil:"Sunucular ve cihazlar belirli aralıklarla kurumun NTP sunucusundan saat alır; kurum NTP sunucusu da güvenilir bir dış kaynağa (ör. ulusal zaman sunucusu) bağlanır.",
+ onem:"Farklı sistemlerin logları ancak saatler tutarlıysa ilişkilendirilebilir; olay incelemesinde ve delil niteliğinde kritik önemdedir.",
+ dikkat:["Tüm kritik sistemlerin aynı zaman kaynağını kullanması","Zaman kaynağının güvenilirliği","Saat sapmalarının izlenmesi"],
+ risk:["Farklı saatte çalışan sistemler","İnternetteki rastgele kaynaklardan zaman alınması"]},
+{ad:"MDM (Mobil Cihaz Yönetimi)",a:["mdm","mobil cihaz yonetimi"],i:["mobil cihaz","byod"],
+ ne:"Kurumsal telefon ve tabletlerin merkezi olarak yönetilmesini sağlayan sistemdir.",
+ nasil:"Cihazlar MDM'e kaydedilir; ekran kilidi, şifreleme, uygulama kısıtları gibi politikalar uzaktan uygulanır, kaybolan cihaz uzaktan silinebilir.",
+ onem:"Kurumsal e-posta ve verilere mobil cihazlardan erişim, bu cihazlar kontrol altında değilse veri sızıntısı riski doğurur.",
+ dikkat:["Kurumsal veriye erişen tüm mobil cihazların MDM'e kayıtlı olması","Uygulanan politikalar","Kayıp/çalıntı prosedürü"],
+ risk:["MDM'siz kişisel cihazlardan kurumsal veriye erişim"]}
 ];
 
 /* ---------- Uygulama verisinden indeksler ---------- */
@@ -15845,16 +16036,16 @@ function searchF(toks,rs){const out=[];if(!toks.length)return out;for(const r of
 function searchRel(toks){if(!toks.length)return [];return RK.map(e=>{const a=nz(e.ad),n=nz(e.ne);let s=0,hit=0;for(const t of toks){let m=0;if(tm(a,t))m+=3;if(tm(n,t))m+=1;if(m){hit++;s+=m}}return {e,s,hit}}).filter(x=>x.hit).sort((a,b)=>b.hit-a.hit||b.s-a.s)}
 
 /* ---------- Cevap parçaları ---------- */
-function ansTerm(g){
+function ansTerm(g,noPlaces){
   let t="";
   if(g.app){const myA=new Set(aliasesOf(g.app.ad).filter(x=>x.length>=3));const d=[];for(const t2 of TERMS.values())if(t2===g.app||aliasesOf(t2.ad).some(x=>myA.has(x)))d.push(...t2.defs);const cr=ctxInfo().r;d.sort((x,y)=>(y.r===cr)-(x.r===cr));const first=d[0];
     t+=`${APP}\n**${g.app.ad}:** ${first.d}`;
     const alt=[...new Set(d.map(x=>x.d))].filter(x=>x!==first.d).slice(0,1);if(alt.length)t+=` ${alt[0]}`;
     const places=[];const seen=new Set();for(const x of d){const key=x.r+x.k;if(seen.has(key))continue;seen.add(key);places.push(x)}
     const byR=(cr==="SPK"?["SPK","BDDK"]:RS).map(r=>[r,places.filter(p=>p.r===r)]).filter(([,p])=>p.length);
-    t+="\n\nUygulamada açıklandığı fıkralar: "+byR.map(([r,p])=>p.slice(0,5).map(x=>L(x.r,x.k)).join(", ")+(p.length>5?` (+${p.length-5} ${r} fıkrası)`:"")).join(" · ");}
+    if(!noPlaces)t+="\n\nUygulamada açıklandığı fıkralar: "+byR.map(([r,p])=>p.slice(0,5).map(x=>L(x.r,x.k)).join(", ")+(p.length>5?` (+${p.length-5} ${r} fıkrası)`:"")).join(" · ");}
   if(g.gen){if(t)t+="\n\n";t+=`${GENL}\n${g.app?"":`**${g.gen[0]}:** `}${g.gen[2]}`;
-    if(!g.app){let fr;if(Array.isArray(g.gen[3])){const phs=g.gen[3].map(x=>" "+nz(x).trim());fr=[];for(const r of RS)for(const k of SR[r].o){const h=HAY[r][k];if(phs.some(ph=>h.k1.includes(ph)||h.t.includes(ph)||h.b.includes(ph)||h.h.includes(ph)||hayFull(r,k).includes(ph)))fr.push({r,k})}fr=fr.slice(0,6)}else{const tk=topicToks(g.gen[3]||g.gen[1][0]);fr=searchF(tk,RS).filter(x=>x.hit===tk.length&&(hasTok(HAY[x.r][x.k].k1,tk[0])||hasTok(HAY[x.r][x.k].t,tk[0]))).slice(0,6)}
+    if(!g.app&&!noPlaces){let fr;if(Array.isArray(g.gen[3])){const phs=g.gen[3].map(x=>" "+nz(x).trim());fr=[];for(const r of RS)for(const k of SR[r].o){const h=HAY[r][k];if(phs.some(ph=>h.k1.includes(ph)||h.t.includes(ph)||h.b.includes(ph)||h.h.includes(ph)||hayFull(r,k).includes(ph)))fr.push({r,k})}fr=fr.slice(0,6)}else{const tk=topicToks(g.gen[3]||g.gen[1][0]);fr=searchF(tk,RS).filter(x=>x.hit===tk.length&&(hasTok(HAY[x.r][x.k].k1,tk[0])||hasTok(HAY[x.r][x.k].t,tk[0]))).slice(0,6)}
       if(fr.length)t+="\n\n"+APP+" — konunun geçtiği fıkralar: "+fr.map(x=>L(x.r,x.k)).join(", ")}}
   return t;
 }
@@ -15919,7 +16110,7 @@ function relForKanit(r,n){const R=r==="BDDK"?"B":"S";return RK.filter(e=>e.asil.
 function relForFikra(r,k){const R=r==="BDDK"?"B":"S";return RK.filter(e=>e.asil.some(a=>a[0]===R&&a[1]===k)||e.rel.some(a=>a[0]===R&&a[1]===k))}
 const NOINFO="Bu soruyla ilgili uygulamadaki BDDK/SPK verilerinde ve terim sözlüğünde bilgi bulamadım. Tahmin yürütmek istemiyorum.\n\nŞunları deneyebilirsin:\n- Konuyu bir anahtar kelimeyle yaz (ör. \"yedekleme\", \"parola politikası\", \"log saklama\").\n- Madde/kanıt numarasıyla sor (ör. \"BDDK 14.2\", \"kanıt 225\", \"ÇK.60\").\n- İlgili fıkrayı açıp \"bu kontrol ne istiyor\" diye sor.";
 const GENQ="**Genel bilgi**\nBelirli bir fıkra seçili olmadığı için fıkraya özel soru veremiyorum. Hemen her kontrolde açılış için şu sorular işe yarar:\n- Bu konuda yazılı ve onaylı bir politika/prosedür var mı, en son ne zaman gözden geçirildi?\n- Süreci kim yürütüyor, kim onaylıyor?\n- Denetim dönemi içinde süreç işletildiğini gösteren kayıtlar nerede?\n- Son bir yılda bu alanda bir olay, istisna veya değişiklik oldu mu?\n\nİlgili fıkrayı açıp tekrar sorarsan uygulamadaki fıkraya özel soruları getiririm.";
-const HELP="Ben harici yapay zekâ kullanmadan, bu uygulamadaki BDDK/SPK verileriyle çalışan bir soru-cevap asistanıyım. Pencerenin başındaki hızlı işlem düğmelerini kullanabilir ya da şunları sorabilirsin:\n- **Numara ile denetim rehberi:** yalnızca kanıt numarasını yaz (ör. \"90\", \"ÇK 90\", \"kanıt 198\"); bulunduğun kurumda arar ve adım adım rehber verir\n- **Kanıt bulma:** \"yedekleme için hangi kanıtı istemeliyim\"\n- **Madde bulma:** \"log saklama hangi madde\"\n- **Denetim açıklaması:** \"şunu düzenle: firewall'da açıklaması olmayan kurallar var\"\n- **Kavramlar:** \"VPN nedir?\", \"IPS ve IDS farkı\", \"Any-Any ne demek?\"\n- **Bulunduğun fıkra:** \"bu kontrol ne istiyor\", \"nasıl kontrol edilir\", \"toplantıda ne sorayım\"\n- **Açtığın kanıt:** \"bu kanıtı değerlendir\", \"yetersiz örnek metni\", \"hangi kontrollerde kullanılır\"\n- **Numara ile:** \"BDDK 14.2\", \"SPK Md.13\", \"kanıt 225\", \"ÇK.60\"\n- **Konu araması:** \"yedekleme\", \"log saklama süresi\", \"MFA nasıl kontrol edilir\"";
+const HELP="Ben harici yapay zekâ kullanmadan, bu uygulamadaki BDDK/SPK verileriyle çalışan bir soru-cevap asistanıyım. Pencerenin başındaki hızlı işlem düğmelerini kullanabilir ya da şunları sorabilirsin:\n- **Numara ile denetim rehberi:** yalnızca kanıt numarasını yaz (ör. \"90\", \"ÇK 90\", \"kanıt 198\"); bulunduğun kurumda arar ve adım adım rehber verir\n- **Kanıt bulma:** \"yedekleme için hangi kanıtı istemeliyim\"\n- **Madde bulma:** \"log saklama hangi madde\"\n- **Denetim açıklaması:** \"şunu düzenle: firewall'da açıklaması olmayan kurallar var\"\n- **Teknik terim + mevzuat eşleştirme:** yalnızca terimi yaz (ör. \"VPN\", \"PAM\", \"HSM\"); terimi açıklar, ardından BDDK ve SPK'da doğrudan ve dolaylı ilişkili madde, fıkra ve kanıtları listelerim\n- **Kavram farkları:** \"IPS ve IDS farkı\", \"Any-Any ne demek?\"\n- **Bulunduğun fıkra:** \"bu kontrol ne istiyor\", \"nasıl kontrol edilir\", \"toplantıda ne sorayım\"\n- **Açtığın kanıt:** \"bu kanıtı değerlendir\", \"yetersiz örnek metni\", \"hangi kontrollerde kullanılır\"\n- **Numara ile:** \"BDDK 14.2\", \"SPK Md.13\", \"kanıt 225\", \"ÇK.60\"\n- **Konu araması:** \"yedekleme\", \"log saklama süresi\", \"MFA nasıl kontrol edilir\"";
 
 /* ---------- Kurum önceliği ---------- */
 function prefRS(ctx,kurQ){if(kurQ)return [kurQ];if(ctx&&ctx.r)return [ctx.r,ctx.r==="BDDK"?"SPK":"BDDK"];return RS}
@@ -16024,6 +16215,68 @@ function ansYaz(raw,ctx){
   if(r&&n){const e=(fw?EVFWm:EVm)[r][n]||EVm[r][n];if(e){const ex=lvl===1?e[1]:lvl===2?e[4]:e[6];if(ex)t+=`\n\n**Uygulamadaki örnek metin** (${kLabel(r,n)}, ${LVN[lvl]})\n${ex}`}}
   else if(!k)t+=sugg.length?`\n\nMadde numarasını eklemek için ilgili fıkrayı aç ya da metne ekle. Olası fıkralar: ${sugg.map(x=>L(x.r,x.k)).join(", ")}`:"\n\nMadde numarasını eklemek için ilgili fıkra sayfasındayken yaz ya da metne madde/kanıt numarasını ekle (ör. \"BDDK 14.2\", \"kanıt 198\").";
   t+="\n\nNot: Metin yazdığın gözleme göre düzenlendi; olgular eklenmedi. Seviyeyi değiştirmek için sonuna \"(yetersiz)\", \"(ek bilgi gerekli)\" veya \"(yeterli)\" yazabilirsin. Kanıtın sunulmuş olması tek başına yeterlilik anlamına gelmez.";
+  return t;
+}
+
+/* ---------- Teknik terim → mevzuat ve kontrol eşleştirmesi ---------- */
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const phraseRe=al=>{const a=nz(al).trim();if(a.length<2)return null;return a.length<=3?new RegExp(" "+reEsc(a)+"(?: |ler |lar |in |un |i |u |e |a |de |da |te |ta |den |dan |le |la |nin |nun |ye |ya )"):new RegExp(" "+reEsc(a))};
+const OT={};
+function origTexts(r,k){if(OT[r+k])return OT[r+k];const s=SR[r].i[k],c=Fm[r][k]||{},fw=FWm[r][k]||{},o=[];
+  if(c.k)o.push({kind:"k",t:c.k});o.push({kind:"baslik",t:s.baslik});
+  for(const h of s.hukum)for(const p of String(h).split(/(?<=[.;:])\s+/))o.push({kind:"hukum",t:p});
+  for(const [n,x] of s.kanit)if(n)o.push({kind:"kanit",n,t:String(x).replace(/\n/g," ")});
+  const eg=[c.istiyor,fw.istiyor,...(c.nasil||[]),...(c.bekle||[]),...(c.terim||[]).map(x=>x[0]+": "+x[1]),...[...(c.al||[]),...(fw.al||[])].flatMap(a=>[a[1],a[2],...(a[3]||[])])].filter(Boolean);
+  for(const e of eg)for(const p of String(e).split(/(?<=[.!?])\s+/))o.push({kind:"egitim",t:p});
+  return OT[r+k]=o}
+const snip=(t,res)=>{t=String(t).trim();if(t.length<=160||!res)return `"${cut(t,160)}"`;const w=t.split(/\s+/);for(let i=0;i<w.length;i++){const h=nz(w.slice(i,i+4).join(" "));if(res.some(re=>re.test(h))){const a=Math.max(0,i-8),b=Math.min(w.length,i+16);return `"${a?"…":""}${w.slice(a,b).join(" ")}${b<w.length?"…":""}"`}}return `"${cut(t,160)}"`};
+function mapTerm(aList,iList,rs){
+  const A=aList.map(phraseRe).filter(Boolean),Ii=iList.map(x=>[x,phraseRe(x)]).filter(x=>x[1]);
+  const mt=(t,res)=>{const h=nz(t);return res.some(re=>re.test(h))};
+  const out={};for(const r of rs){out[r]={d:[],i:[]};
+    for(const k of SR[r].o){const T=origTexts(r,k);
+      const dk=T.filter(x=>x.kind==="kanit"&&mt(x.t,A));const dt=T.find(x=>(x.kind==="k"||x.kind==="baslik")&&mt(x.t,A));const dh=T.find(x=>x.kind==="hukum"&&mt(x.t,A));
+      if(dk.length||dt||dh){const why=dk.length?`${kLabel(r,dk[0].n)} metninde geçiyor: ${snip(dk[0].t,A)}`:dh?`Mevzuat hükmünde geçiyor: ${snip(dh.t,A)}`:`Kontrolün başlığında geçiyor.`;
+        out[r].d.push({k,kn:dk.map(x=>x.n),why,s:(dt?10:0)+dk.length*3+(dh?2:0)});continue}
+      const eg=T.find(x=>x.kind==="egitim"&&mt(x.t,A));
+      let ik=[],ip=null,it=null;for(const [ph,re] of Ii){const m=T.filter(x=>x.kind!=="egitim"&&re.test(nz(x.t)));if(m.length){ip=ip||ph;it=it||m[0];ik.push(...m.filter(x=>x.kind==="kanit").map(x=>x.n))}}
+      if(eg||it){const why=eg?`Eğitim içeriğinde değiniliyor: ${snip(eg.t,A)}`:`İlişkili bir kavram geçiyor: ${snip(it.t,[phraseRe(ip)])}`;
+        out[r].i.push({k,kn:[...new Set(ik)],why,s:(eg?3:0)+(it&&(it.kind==="k"||it.kind==="baslik")?4:0)+ik.length})}}
+    out[r].d.sort((a,b)=>b.s-a.s);out[r].i.sort((a,b)=>b.s-a.s)}
+  return out;
+}
+function fmtMap(name,M,rs,ctx,kurQ,aList){
+  const kn=(r,a)=>a.length?" · "+(r==="SPK"?"":"kanıt ")+a.slice(0,6).join(", ")+(a.length>6?" …":""):"";
+  let t=`**Mevzuat ve kontrol eşleştirmesi — ${name}** (uygulamaya göre)`;let any=false;
+  for(const r of rs){const {d,i}=M[r];if(!d.length&&!i.length){t+=`\n\n**${r}**${ctx.r===r&&!kurQ?" (bulunduğun bölüm)":""}\nBu terimle eşleşen bir ${r} kontrolü bulunamadı.`;continue}any=true;
+    t+=`\n\n**${r}**${ctx.r===r&&!kurQ?" (bulunduğun bölüm)":""} — ${d.length} doğrudan, ${i.length} dolaylı eşleşme`;
+    if(d.length)t+=`\n**Doğrudan ilişkili** (terim hükümde, kontrol başlığında veya kanıt metninde geçiyor)\n`+d.slice(0,8).map(x=>`- ${fTitle(r,x.k)}${kn(r,x.kn)}<br>**Neden:** ${x.why}`).join("\n")+(d.length>8?`\n- … ve ${d.length-8} fıkra daha: ${d.slice(8,16).map(x=>L(r,x.k)).join(", ")}${d.length>16?" …":""}`:"");
+    if(i.length)t+=`\n**Dolaylı ilişkili** (terim yalnızca eğitim içeriğinde ya da ilişkili bir kavram olarak geçiyor)\n`+i.slice(0,5).map(x=>`- ${fTitle(r,x.k)}${kn(r,x.kn)}<br>**Neden:** ${x.why}`).join("\n")+(i.length>5?`\n- … ve ${i.length-5} fıkra daha: ${i.slice(5,12).map(x=>L(r,x.k)).join(", ")}${i.length>12?" …":""}`:"")}
+  const A=aList.map(phraseRe).filter(Boolean);const rk=RK.filter(e=>A.some(re=>re.test(nz(e.ad+" "+e.ne))));
+  if(rk.length)t+=`\n\n**İlişkili Kontroller'de ortak kanıt:** `+rk.slice(0,4).map(e=>`[${e.ad}](#ilk-kanit-${e.id})`).join(", ");
+  if(!any)t+=`\n\nKontrol listelerinde bu terimle doğrudan veya dolaylı eşleşen bir madde, fıkra veya kanıt bulunamadı; numara üretmiyorum.`;
+  else{const ex=(()=>{for(const r of rs)for(const g of ["d","i"]){const x=M[r][g].find(y=>y.kn.length);if(x)return x.kn[0]}return null})();
+    t+=`\n\nBDDK ve SPK numaraları birbirinden bağımsızdır.`+(ex?` Bir kanıtın ayrıntılı denetim rehberi için numarasını yazabilirsin (ör. "${ex}").`:"")}
+  return t;
+}
+function richHit(q){let best=null;for(const R of RICH)for(const a of R.a){const re=phraseRe(a);if(!re)continue;const m=q.match(re);if(m){const p=m.index;if(!best||p>best.p||(p===best.p&&a.length>best.len))best={R,p,len:a.length}}}return best}
+function appDefFor(aList){const A=new Set(aList.map(x=>nz(x).trim()));for(const t of TERMS.values())if(aliasesOf(t.ad).some(a=>A.has(a)))return t;return null}
+function ansTermFull(R,g,ctx,kurQ,mapOnly){
+  const rs=kurQ?[kurQ]:prefRS(ctx,null);
+  let name,aList,iList,t="";
+  if(R){name=R.ad;aList=R.a.slice();iList=R.i.slice()}
+  else{name=g.app?g.app.ad:g.gen[0];aList=[...g.als,...(g.app?aliasesOf(g.app.ad):[]),...(g.gen?g.gen[1]:[])].filter(a=>nz(a).trim().length>=2);aList=[...new Set(aList.map(a=>nz(a).trim()))];
+    iList=[...new Set(aList.flatMap(a=>synOf(a)||[]))].filter(x=>!aList.includes(nz(x).trim()))}
+  if(!mapOnly){
+    if(R){t+=`**${R.ad}**\n\n**Teknik açıklama** (genel bilgi)\n- **Nedir:** ${R.ne}\n- **Nasıl çalışır:** ${R.nasil}\n- **Bilgi sistemleri denetiminde neden önemli:** ${R.onem}`;
+      t+=`\n\n**Denetçi nelere dikkat etmeli** (genel bilgi)\n`+R.dikkat.map(x=>"- "+x).join("\n");
+      t+=`\n\n**Riskler ve sık karşılaşılan eksiklikler** (genel bilgi)\n`+R.risk.map(x=>"- "+x).join("\n");
+      const ad=appDefFor(R.a);if(ad)t+=`\n\n**Uygulamadaki tanım:** ${ad.defs[0].d}`}
+    else{t+=ansTerm(g,true)}
+    t+="\n\n";
+  }
+  t+=fmtMap(name,mapTerm(aList,iList,rs),rs,ctx,kurQ,aList);
+  if(!mapOnly)t+=`\n\nNot: Teknik açıklama ve dikkat noktaları genel bilgidir; mevzuat yükümlülüğü yalnızca eşleşen fıkraların hükümlerinden doğar.`;
   return t;
 }
 
@@ -16169,6 +16422,9 @@ function answer(raw,mode){
       return pre+ansFikra(top.r,top.k,I.qs?"qs":"how")+others}}
   // Madde bulma
   if(I.bul&&!I.def){
+    {const rh=richHit(q);const gs=groupTerms(termHits(q));const covered=w=>rh&&rh.R.a.some(a=>nz(a).trim().split(" ").some(x=>x.startsWith(w.slice(0,4))||w.startsWith(x)));
+     if(rh&&toks.every(covered))return ansTermFull(rh.R,null,ctx,kurQ,true);
+     if(!rh&&gs.length===1&&toks.every(t=>[...gs[0].als].some(a=>a.split(" ").some(w=>w.startsWith(t.slice(0,4))||t.startsWith(w)))))return ansTermFull(null,gs[0],ctx,kurQ,true)}
     if(I.rel){const rl=searchRel(toks);if(rl.length&&rl[0].hit===toks.length)return ansRel(rl[0].e)}
     const a=ansBul(toks,ctx,kurQ,dispTopic(raw));if(a)return a;if(toks.length)return "\""+dispTopic(raw)+"\" ile ilgili bir madde veya fıkra bulamadım; tahmin yürütmek istemiyorum. Farklı bir anahtar kelime dene (ör. \"yedekleme\", \"parola\", \"log\").";if(mode==="bul")return "Hangi konunun maddesini arayayım? Anahtar kelime yaz (ör. \"log saklama\", \"uzaktan erişim\", \"yedekleme\").";}
   // 3) Karşılaştırma
@@ -16176,10 +16432,13 @@ function answer(raw,mode){
   // 4) Bağlam hedefi
   const ctxF=ctx.tip==="fikra"?ctx:null,ctxK=ctxF&&ctxF.s?ctxF.s:null;
   const termOnly=groups.length&&toks.every(t=>groups.some(g=>[...g.als].some(a=>a.split(" ").some(w=>w.startsWith(t.slice(0,4))||t.startsWith(w)))));
+  // Teknik terim açıklayıcı (zengin sözlük) + mevzuat eşleştirmesi
+  {const rh0=richHit(q);const lg=groups[groups.length-1];const rh=rh0&&lg&&lg.p>rh0.p&&!rh0.R.a.some(a=>lg.als.has(nz(a).trim()))&&!(lg.gen&&rh0.R.a.some(a=>lg.gen[1].includes(a)))?null:rh0;if(rh&&!I.how&&!I.qs&&!I.ev&&!I.rel&&!I.kanit&&!I.what){const cov=t=>rh.R.a.concat(rh.R.ad).some(a=>nz(a).trim().split(" ").some(x=>x.length>=2&&(x.startsWith(t.slice(0,4))||t.startsWith(x))));
+    if(I.def||mode==="def"||(toks.length<=4&&toks.every(cov)))return ansTermFull(rh.R,null,ctx,kurQ,false)}}
   // 5) Tanım sorusu
   if(mode==="def"&&!groups.length&&!toks.length)return "Hangi terimi açıklayayım? Örneğin: Firewall, VPN, IPS, IDS, VLAN, NAT, MFA, SIEM.";
   if(groups.length&&(I.def||(termOnly&&!I.how&&!I.qs&&!I.ev&&!I.rel&&!I.what&&!I.kanit&&!I.bul&&toks.length<=4))){
-    const g=groups[groups.length-1];let t=ansTerm(g);
+    const g=groups[groups.length-1];if(I.def||mode==="def"||termOnly)return ansTermFull(null,g,ctx,kurQ,false);let t=ansTerm(g);
     if(groups.length>1&&!I.def)t+="\n\nDiğer geçen terimler: "+groups.slice(0,-1).map(x=>x.app?x.app.ad:x.gen[0]).join(", ")+".";
     if(ctxF&&g.app&&g.app.defs.some(d=>d.r===ctxF.r&&d.k===ctxF.k))t+=`\n\nBu terim bulunduğun fıkrada (${L(ctxF.r,ctxF.k)}) da açıklanıyor.`;
     return t}
@@ -16266,7 +16525,7 @@ const PH={def:"Terimi yaz (ör. VPN)…",how:"Konuyu yaz (ör. yedekleme)…",ka
 let pend=null;
 function md(t){
   const Ls=escH(t).split("\n");let h="",list=null,para=[];
-  const inl=s=>s.replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  const inl=s=>s.replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/&lt;br&gt;/g,"<br>");
   const fp=()=>{if(para.length){h+="<p>"+inl(para.join("<br>"))+"</p>";para=[]}};const fl=()=>{if(list){h+=`</${list}>`;list=null}};
   for(const raw of Ls){const l=raw.trim();let m;
     if(!l){fp();fl();continue}
@@ -16277,7 +16536,7 @@ function md(t){
 }
 function bubble(role,text){const d=document.createElement("div");d.className="da-m "+(role==="user"?"da-u":"da-a");
   if(role==="user")d.textContent=text;else setA(d,text);B.append(d);return d}
-function setA(d,text){d.innerHTML=md(text);const b=document.createElement("button");b.type="button";b.className="da-cp";b.textContent="Kopyala";b.onclick=()=>{const plain=text.replace(/\[([^\]]+)\]\(#[a-z0-9-]+\)/g,"$1").replace(/\*\*/g,"");try{navigator.clipboard.writeText(plain).then(()=>{b.textContent="Kopyalandı";setTimeout(()=>b.textContent="Kopyala",1400)},()=>{b.textContent="Kopyalanamadı"})}catch(e){b.textContent="Kopyalanamadı"}};d.append(b)}
+function setA(d,text){d.innerHTML=md(text);const b=document.createElement("button");b.type="button";b.className="da-cp";b.textContent="Kopyala";b.onclick=()=>{const plain=text.replace(/\[([^\]]+)\]\(#[a-z0-9-]+\)/g,"$1").replace(/<br>/g,"\n").replace(/\*\*/g,"");try{navigator.clipboard.writeText(plain).then(()=>{b.textContent="Kopyalandı";setTimeout(()=>b.textContent="Kopyala",1400)},()=>{b.textContent="Kopyalanamadı"})}catch(e){b.textContent="Kopyalanamadı"}};d.append(b)}
 B.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='#']");if(a&&matchMedia("(max-width:600px)").matches)setTimeout(close,50)});
 function welcome(){
   B.textContent="";

@@ -22,6 +22,13 @@ Pencerenin başındaki hızlı işlem düğmeleri:
 - **Denetim Açıklaması Hazırla:** Yazılan gözlemi denetim diline çevirir, seviyeyi (Yeterli / Ek Bilgi Gerekli / Yetersiz) önerir ve varsa uygulamadaki örnek metni gösterir.
 - **İlgili Maddeyi Bul:** Anahtar kelimelerle BDDK ve SPK'daki ilgili madde ve fıkraları ayrı ayrı bulur.
 
+**Teknik terim açıklayıcı ve mevzuat eşleştirmesi:** Sohbete bir teknik terim yazılırsa (ör. `VPN`, `PAM`, `SIEM`, `DMZ`, `IPS`, `IDS`, `HSM`) asistan önce terimi genel bilgi olarak açıklar: ne olduğu, nasıl çalıştığı, denetimde neden önemli olduğu, denetçinin dikkat etmesi gerekenler, riskler ve sık eksiklikler. Ardından BDDK ve SPK kontrol listelerini tarar ve sonuçları ikiye ayırır:
+
+- **Doğrudan ilişkili:** Terimin hükümde, kontrol başlığında veya kanıt metninde geçtiği fıkralar.
+- **Dolaylı ilişkili:** Terimin yalnızca eğitim içeriğinde ya da ilişkili bir kavram olarak geçtiği fıkralar.
+
+Her eşleşmede gerekçe olarak terimin geçtiği cümle kaynaktan aynen gösterilir ve fıkra sayfasına bağlantı verilir. Bulunulan kurum önce listelenir. Eşleşme bulunamazsa bu açıkça belirtilir.
+
 **Numara ile detaylı denetim rehberi:** Sohbete yalnızca bir kanıt numarası yazılırsa (ör. `90`, `ÇK 90`, `Kanıt 90`, `90 numaralı kanıt`) asistan bulunulan kurumun kontrol listesinde o kaydı bulur. Kurumu ayrıca sormaz. Rehber şu bölümlerden oluşur:
 
 - A. Kontrolün amacı
