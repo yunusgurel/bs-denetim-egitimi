@@ -15526,7 +15526,6 @@ show(location.hash.slice(1)||"",false);
 }
 </script>
 <!-- Denetçi Asistanı: mevcut sayfalardan bağımsız, sağ altta açılır-kapanır sohbet penceresi -->
-<meta name="bsd-assistant-endpoint" content="">
 <style>
 .da-fab{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:transform .15s}
 .da-fab:hover{transform:scale(1.06)}.da-fab:focus-visible{outline:3px solid var(--qb);outline-offset:2px}
@@ -15540,11 +15539,12 @@ show(location.hash.slice(1)||"",false);
 .da-h button:hover{background:rgba(255,255,255,.12)}
 .da-ctx{padding:6px 12px;font-size:12.5px;color:var(--mut);background:var(--box);border-bottom:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .da-ctx b{color:var(--ink);font-weight:600}
-.da-b{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.da-b{position:relative;flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .da-m{max-width:92%;padding:8px 11px;border-radius:10px;line-height:1.5;word-wrap:break-word}
 .da-u{align-self:flex-end;background:var(--accs);border:1px solid var(--rule)}
 .da-a{align-self:flex-start;background:var(--box);border:1px solid var(--rule)}
 .da-a p,.da-a ul,.da-a ol{margin:.35em 0}.da-a ul,.da-a ol{padding-left:1.2em}.da-a h4{margin:.5em 0 .2em;font-size:14px}
+.da-a a{color:var(--acc);text-decoration:underline}.da-a .da-src{display:inline-block;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
 .da-a code{background:var(--bg);padding:0 3px;border-radius:3px;font-size:13px}
 .da-a .da-cp{margin-top:6px;font-size:12px;border:1px solid var(--rule);background:var(--bg);color:var(--mut);border-radius:6px;padding:2px 8px;cursor:pointer}
 .da-sys{align-self:stretch;font-size:13px;color:var(--mut);background:var(--q);border:1px solid var(--qb);border-radius:8px;padding:8px 10px}
@@ -15570,155 +15570,386 @@ show(location.hash.slice(1)||"",false);
   <div class="da-ctx" id="da-ctx"></div>
   <div class="da-b" id="da-b" aria-live="polite"></div>
   <form class="da-f" id="da-f"><textarea id="da-in" rows="1" placeholder="Sorunu yaz…" aria-label="Soru"></textarea><button type="submit" id="da-send">Gönder</button></form>
-  <div class="da-note">Cevaplar yapay zekâ tarafından üretilir. Mevzuat metni ve kontrol listesi esas alınmalıdır.</div>
+  <div class="da-note">Cevaplar uygulamadaki BDDK/SPK verilerinden ve yerleşik terim sözlüğünden üretilir; harici yapay zekâ kullanılmaz. Mevzuat metni esas alınmalıdır.</div>
 </section>
 <script>
 {
-/* ---------- Yardımcılar ---------- */
+/* ================= Denetçi Asistanı (ücretsiz, yerel) =================
+   Harici veya ücretli yapay zekâ servisi kullanmaz. Cevaplar yalnızca:
+   1) sayfadaki BDDK/SPK verileri (fıkra, açıklama, kanıt, değerlendirme, İlişkili Kontroller)
+   2) aşağıdaki yerleşik genel terim sözlüğü
+   üzerinden, basit kural tabanlı bir soru-cevap mekanizmasıyla üretilir. */
 const $d=id=>document.getElementById(id);
 const escH=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cut=(s,n)=>{s=String(s??"");return s.length>n?s.slice(0,n)+"…":s};
-const KUR={BDDK:"BDDK – Bankaların Bilgi Sistemleri ve Elektronik Bankacılık Hizmetleri Hakkında Yönetmelik",SPK:"SPK – Bilgi Sistemleri Yönetimine İlişkin Usul ve Esaslar Tebliği (VII-128.10)"};
 const slugOf=(r,k)=>(r+"-"+k).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"");
+const RS=["BDDK","SPK"];
+const SR=typeof SRCF!=="undefined"?SRCF:{BDDK:{o:[],i:{}},SPK:{o:[],i:{}}};
 const Fm={BDDK:typeof F_BDDK!=="undefined"?F_BDDK:{},SPK:typeof F_SPK!=="undefined"?F_SPK:{}};
 const FWm={BDDK:typeof FW_BDDK!=="undefined"?FW_BDDK:{},SPK:typeof FW_SPK!=="undefined"?FW_SPK:{}};
 const EVm={BDDK:typeof EV2_BDDK!=="undefined"?EV2_BDDK:{},SPK:typeof EV2_SPK!=="undefined"?EV2_SPK:{}};
 const EVFWm={BDDK:typeof EV2FW_BDDK!=="undefined"?EV2FW_BDDK:{},SPK:typeof EV2FW_SPK!=="undefined"?EV2FW_SPK:{}};
 const RK=typeof REL_K!=="undefined"?REL_K:[],RG=typeof REL_G!=="undefined"?REL_G:[];
 const KN=x=>x==="B"?"BDDK":x==="S"?"SPK":x;
-function findF(id){for(const r of ["BDDK","SPK"])for(const k of SRCF[r].o)if(slugOf(r,k)===id)return {r,k};return null}
-function normK(r,f){f=String(f||"").trim().replace(/^md\.?\s*/i,"").replace(/^madde\s*/i,"");const k="Md."+f;return SRCF[r]&&SRCF[r].i[k]?k:null}
-function normR(x){x=String(x||"").toUpperCase();return x.startsWith("S")?"SPK":x.startsWith("B")?"BDDK":null}
+
+/* ---------- Metin normalleştirme ---------- */
+const TRM={"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u","â":"a","î":"i","û":"u"};
+const nz=s=>" "+String(s??"").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g,c=>TRM[c]).replace(/[’'`´]/g," ").replace(/[^a-z0-9.]+/g," ").replace(/\.(?!\d)/g," ").replace(/\s+/g," ").trim()+" ";
+const STOP=new Set("ne neler nedir nedirler nasil bu bunu bunun buna bunda buradaki burada su sunu bir ve veya ile icin sorayim sorsam sorarim mi mu mi midir midir da de ki ya hangi hangisi olarak olan olur olmali gibi daha cok en kisa kisaca biraz bana beni bize benim sen sana lutfen acaba peki tamam yani hem ama fakat ise eger her tum butun icinde uzerinde arasindaki arasinda fark farki farklari farklar karsilastir vs nedir demek demektir anlama anlami anlamina geliyor gelir tanimi tanim tanimla acikla aciklar anlat anlatir anlatin ozetle ozet kontrol kontrolu kontrolde kontroller kontrollerde kontrolleri kontrolunu edilir edilmeli ederim etmeliyim etmek yapilir yapmaliyim yapmali yapilmali bakmaliyim bakilir bakmali bakarim nelere neye neyi sor soru sorular sorulari soruyu sormaliyim sorabilirim sorulur toplanti toplantida toplantisinda madde maddesi maddede fikra fikrasi fikrada kanit kaniti kanitin kanitlar kanitlari kanitta bddk spk denetim denetimi denetimde denetci denetciler kullan kullanabilirim kullanilir kullanilabilir yerde yerlerde nerede sayfa sayfadaki secili actigim istiyor ister yeterli yetersiz ek bilgi gerekli degerlendir degerlendirme ornek metin metni yaz yazmaliyim iliskili baska var yok olmasi olursa".split(" "));
+const SUF="lerinin larinin lerinde larinda lerine larina lerini larini lerden lardan lerde larda leri lari ler lar sinin sinda sinde sina sine sini inin unun nin nun ndan nden inda inde unda unde nda nde dan den tan ten ini unu ina une da de ta te in un yi yu ya ye si su i u a e".split(" ");
+const stemOf=t=>{if(t.length<=4)return t;let w=t,ch=true;while(ch){ch=false;for(const x of SUF)if(w.endsWith(x)&&w.length-x.length>=3){w=w.slice(0,-x.length);ch=true;break}}return w};
+const hasTok=(hay,t)=>{const st=stemOf(t);if(st.length<=2)return hay.includes(" "+t+" ");return hay.includes(" "+st)};
+const topicToks=q=>[...new Set(nz(q).trim().split(" ").filter(t=>t&&t.length>1&&!STOP.has(t)&&!/^\d+$/.test(t)))];
+
+/* ---------- Genel terim sözlüğü (uygulamada tanımı olmayan veya ek açıklama) ---------- */
+const GEN=[
+ ["Any-Any kural",["any any","any-any","any/any","any kural"],"Kaynak, hedef ve servis alanlarında \"any\" (herhangi biri) yazan firewall kuralıdır. Her yerden her yere her trafiğe izin verdiği için firewall'un koruma görevini fiilen devre dışı bırakır; denetimde en yüksek riskli kural tiplerinden biri sayılır."],
+ ["Firewall (güvenlik duvarı)",["firewall","guvenlik duvari"],"Ağlar arasında geçen trafiği önceden tanımlanmış kurallara göre kontrol eden cihaz veya yazılımdır. Kural tablosu yukarıdan aşağı okunur; eşleşen ilk kural uygulanır, hiçbiri eşleşmezse trafik genelde reddedilir."],
+ ["VPN",["vpn","sanal ozel ag"],"İnternet gibi güvensiz bir ağ üzerinden şifreli bir \"tünel\" kurarak uzaktaki kullanıcının veya şubenin kurum ağına güvenli bağlanmasını sağlar. Kullanıcı VPN'leri (SSL VPN) ve iki lokasyonu bağlayan site-to-site VPN'ler (IPsec) en yaygın türlerdir."],
+ ["IDS",["ids","saldiri tespit"],"Saldırı tespit sistemi. Ağ trafiğini izler, şüpheli bir şey görürse alarm üretir ama trafiği kendisi durdurmaz."],
+ ["IPS",["ips","saldiri onleme"],"Saldırı önleme sistemi. IDS gibi trafiği inceler, ek olarak saldırı imzası yakaladığında trafiği engeller. Genelde trafiğin yolu üzerinde (inline) çalışır."],
+ ["VLAN",["vlan"],"Tek bir fiziksel switch altyapısını mantıksal olarak ayrı ağlara bölme yöntemidir. Farklı VLAN'lar arasındaki trafik bir yönlendirici veya firewall üzerinden geçmek zorunda kalır, böylece kontrol edilebilir."],
+ ["NAT",["nat","adres donusumu"],"Ağ adres dönüşümü. İç ağdaki özel IP adreslerini dış dünyaya giderken başka (genelde genel) bir IP adresine çevirir. İç adresleri gizler ve az sayıda genel IP ile çok cihazın internete çıkmasını sağlar."],
+ ["MFA",["mfa","2fa","cok faktorlu","cok bilesenli","iki faktorlu"],"Çok faktörlü doğrulama. Girişte birbirinden bağımsız en az iki unsur istenir: bilinen (parola), sahip olunan (telefon, token) veya biyometrik (parmak izi). Parola çalınsa bile ikinci unsur olmadan giriş yapılamaz."],
+ ["IP adresi",["ip adresi","ip adres"],"Ağdaki her cihaza verilen numaralı adrestir (ör. 10.1.2.3). Özel (iç ağ) ve genel (internet) adresler olarak ikiye ayrılır."],
+ ["Alt ağ (subnet)",["subnet","alt ag"],"Bir IP adres bloğunun daha küçük parçalara bölünmüş hâlidir (ör. 10.1.2.0/24). Ağ bölümlerini birbirinden ayırmak için kullanılır."],
+ ["Router (yönlendirici)",["router","yonlendirici"],"Farklı ağlar arasında paketleri hedefe doğru yönlendiren cihazdır. Firewall kadar ayrıntılı güvenlik kontrolü yapmaz."],
+ ["Switch (anahtar)",["switch"],"Aynı ağ içindeki cihazları birbirine bağlayan cihazdır. Yönetilebilir switch'ler VLAN ayrımını yapar."],
+ ["Proxy",["proxy","vekil sunucu"],"Kullanıcı ile internet arasında aracı olan sunucudur. Web trafiği bunun üzerinden çıkar; böylece filtrelenir ve loglanır."],
+ ["SSO",["sso","tek oturum"],"Tek oturum açma. Kullanıcı bir kez kimlik doğrular, yetkili olduğu diğer uygulamalara tekrar parola girmeden geçer. Kolaylık sağlar ama tek hesabın ele geçmesi daha çok sisteme erişim demektir; bu yüzden MFA ile birlikte kullanılması önemlidir."],
+ ["TLS / SSL",["tls","ssl","https"],"İki sistem arasındaki iletişimi şifreleyen protokoldür; HTTPS'teki kilit işareti bunu gösterir. SSL ve TLS 1.0/1.1 eski kabul edilir; güncel kullanım TLS 1.2 ve 1.3'tür."],
+ ["IPsec",["ipsec"],"IP seviyesinde şifreleme yapan protokol ailesidir. Çoğunlukla iki lokasyonu bağlayan site-to-site VPN'lerde kullanılır."],
+ ["SSH",["ssh"],"Sunucu ve ağ cihazlarına uzaktan güvenli (şifreli) yönetim bağlantısı kurmak için kullanılan protokoldür. Şifresiz eşdeğeri Telnet'tir ve kullanılmaması beklenir."],
+ ["RDP",["rdp","uzak masaustu"],"Windows makinelere uzak masaüstü bağlantısı protokolüdür. İnternete doğrudan açık RDP, saldırganların en sık hedeflediği girişlerden biridir."],
+ ["SNMP",["snmp"],"Ağ cihazlarını izlemek için kullanılan protokoldür. Eski sürümleri (v1/v2c) şifresizdir; güvenli kullanım için SNMPv3 tercih edilir."],
+ ["Oltalama (phishing)",["phishing","oltalama"],"Kullanıcıyı sahte e-posta veya web sayfasıyla kandırıp parola, kart bilgisi gibi bilgileri ele geçirmeye ya da zararlı dosya açtırmaya yönelik saldırıdır."],
+ ["Fidye yazılımı (ransomware)",["ransomware","fidye yazilimi","fidye"],"Dosyaları şifreleyip açmak için para isteyen zararlı yazılımdır. En önemli karşı önlemler güncel yamalar, EDR ve ağdan ayrı tutulan, geri dönüşü test edilmiş yedeklerdir."],
+ ["Zararlı yazılım (malware)",["malware","zararli yazilim","virus"],"Sisteme zarar vermek, veri çalmak veya kontrolü ele geçirmek için yazılmış her türlü programdır (virüs, solucan, truva atı, fidye yazılımı vb.)."],
+ ["SOC",["soc","guvenlik operasyon merkezi"],"Güvenlik operasyon merkezi. Logları ve güvenlik uyarılarını sürekli izleyen, olaylara ilk müdahaleyi yapan ekiptir; kurum içinde veya dış hizmet olarak kurulabilir."],
+ ["Sıfır güven (Zero Trust)",["zero trust","sifir guven"],"\"İç ağdaysa güvenilirdir\" varsayımını bırakan yaklaşımdır. Her erişim isteği kimlik, cihaz ve bağlam açısından ayrı ayrı doğrulanır."],
+ ["Yük dengeleyici (load balancer)",["load balancer","yuk dengeleyici"],"Gelen trafiği birden fazla sunucuya dağıtan cihazdır. Hem performansı artırır hem de bir sunucu çökerse hizmetin sürmesini sağlar."],
+ ["ACL",["acl","erisim kontrol listesi"],"Erişim kontrol listesi. Bir cihaz veya kaynakta kimin/hangi trafiğin erişebileceğini tanımlayan kural listesidir; router ve switch'lerde basit firewall işlevi görür."],
+ ["Kaba kuvvet saldırısı (brute force)",["brute force","kaba kuvvet"],"Doğru parolayı bulmak için çok sayıda parolayı otomatik deneyen saldırıdır. Hesap kilitleme, MFA ve başarısız giriş loglarının izlenmesi temel önlemlerdir."],
+ ["XSS",["xss","cross site scripting"],"Web uygulamasına zararlı script yerleştirilip başka kullanıcıların tarayıcısında çalıştırılmasıdır. Girdi doğrulama ve çıktı kodlama ile önlenir."],
+ ["SQL enjeksiyonu",["sql injection","sql enjeksiyon"],"Uygulamanın veritabanı sorgusuna kullanıcı girdisi üzerinden komut eklenmesidir. Parametreli sorgular ve girdi doğrulama ile önlenir."],
+ ["CVE",["cve"],"Kamuya açıklanmış güvenlik açıklarına verilen benzersiz numaradır (ör. CVE-2024-1234). Zafiyet ve yama raporlarında açıkları takip etmek için kullanılır."],
+ ["CVSS",["cvss"],"Bir güvenlik açığının ciddiyetini 0–10 arasında puanlayan standarttır. 9,0 ve üzeri kritik, 7,0–8,9 yüksek kabul edilir."],
+ ["PKI / dijital sertifika",["pki","sertifika","dijital sertifika"],"Açık anahtar altyapısı. Sistemlerin ve kişilerin kimliğini dijital sertifikalarla doğrular; HTTPS ve e-imza bu altyapıya dayanır. Sertifikaların geçerlilik süresi takip edilmelidir."],
+ ["AES",["aes"],"Günümüzde en yaygın kullanılan simetrik şifreleme algoritmasıdır; 128 veya 256 bit anahtar uzunluğu güçlü kabul edilir."],
+ ["RADIUS / TACACS+",["radius","tacacs"],"Ağ cihazlarına ve VPN'e girişlerde kimlik doğrulamayı merkezi bir sunucuya devreden protokollerdir. Böylece cihazlarda tek tek yerel hesap tutmak gerekmez."],
+ ["Syslog",["syslog"],"Cihaz ve sunucuların loglarını merkezi bir log sunucusuna göndermek için kullanılan standart protokoldür."],
+ ["IAM",["iam","kimlik ve erisim yonetimi"],"Kimlik ve erişim yönetimi. Kullanıcı hesaplarının açılması, yetkilendirilmesi, gözden geçirilmesi ve kapatılması süreçlerinin bütünüdür."],
+ ["Sanallaştırma",["sanallastirma","hypervisor","vmware"],"Tek fiziksel sunucu üzerinde birden çok sanal sunucu çalıştırmaktır. Sanallaştırma yönetim konsoluna erişim, üzerindeki tüm sunuculara erişim anlamına geldiği için kritik kabul edilir."],
+ ["Gateway (ağ geçidi)",["gateway","ag gecidi"],"Bir ağdan başka bir ağa çıkış noktasıdır. Genelde router veya firewall bu görevi üstlenir."],
+ ["NGFW / UTM",["ngfw","utm","yeni nesil firewall"],"Firewall, IPS, web filtresi, uygulama kontrolü ve VPN'i tek cihazda toplayan ürün sınıfıdır. FortiGate ve Palo Alto bu sınıftadır."],
+ ["Log (iz kaydı)",["log","iz kaydi"],"Sistemlerde kimin, ne zaman, ne yaptığını gösteren kayıttır. Denetimde logun varlığı kadar, değiştirilemez saklanması, yeterli süre tutulması ve izlenmesi önemlidir."],
+ ["Yedekleme",["yedekleme"],"Verinin kaybolmaya karşı kopyasının alınmasıdır. Yedeğin varlığı yetmez; düzenli geri yükleme testiyle gerçekten kullanılabildiği gösterilmelidir."],
+ ["DMZ",["dmz"],"İnternete hizmet veren sunucuların (web, e-posta ağ geçidi vb.) konduğu, hem internetten hem iç ağdan firewall ile ayrılmış ara bölgedir. DMZ'deki bir sunucu ele geçse bile iç ağa doğrudan geçilememelidir."],
+ ["SIEM",["siem"],"Farklı kaynaklardan gelen logları tek yerde toplayan, ilişkilendiren (korelasyon) ve şüpheli durumlarda alarm üreten sistemdir."],
+ ["EDR",["edr"],"Uç nokta tespit ve müdahale aracı. Klasik antivirüsün imza tabanlı korumasına ek olarak bilgisayardaki şüpheli davranışları izler, kayıt tutar ve cihazı ağdan izole edebilir."],
+ ["WAF",["waf","web uygulama guvenlik duvari"],"Web uygulama güvenlik duvarı. Web uygulamasına gelen HTTP isteklerini inceleyip SQL enjeksiyonu, XSS gibi uygulama saldırılarını engeller."],
+ ["DDoS",["ddos","dos saldirisi","hizmet disi birakma"],"Çok sayıda kaynaktan aynı anda trafik göndererek bir hizmeti erişilemez hâle getirme saldırısıdır. Genelde internet servis sağlayıcısı veya özel temizleme hizmetiyle önlenir."],
+ ["NAC / 802.1X",["nac","802.1x"],"Ağa bağlanan cihazın kimliğini ve uygunluğunu kontrol edip yalnızca izin verilen cihazları ağa alan mekanizmadır."],
+ ["PAM",["pam","ayricalikli erisim"],"Ayrıcalıklı erişim yönetimi. Yönetici hesaplarının parolalarını kasada saklar, erişimi onaya bağlar ve oturumları kayda alır."],
+ ["Active Directory (AD)",["active directory","aktif dizin"],"Windows ortamlarında kullanıcı, bilgisayar ve grupların merkezi olarak yönetildiği dizin hizmetidir. Parola politikası, hesap kilitleme gibi ayarlar genelde buradan (Grup İlkesi) uygulanır."],
+ ["RTO",["rto"],"Kurtarma süresi hedefi. Bir kesinti sonrası sistemin en geç ne kadar sürede yeniden çalışır olması gerektiğini gösterir (ör. 4 saat)."],
+ ["RPO",["rpo"],"Kurtarma noktası hedefi. Kesintide en fazla ne kadarlık veri kaybının kabul edilebileceğini gösterir (ör. son 15 dakika). Yedekleme ve replikasyon sıklığı buna göre belirlenir."],
+ ["Sızma testi",["sizma testi","penetrasyon testi","pentest"],"Uzmanların gerçek bir saldırganın yöntemleriyle sistemlere girmeye çalıştığı kontrollü testtir. Bulunan açıkların kapatıldığı doğrulama testiyle gösterilmelidir."],
+ ["Zafiyet taraması",["zafiyet taramasi","aciklik taramasi","zafiyet tarama"],"Otomatik araçlarla sistemlerdeki bilinen güvenlik açıklarının ve eksik yamaların listelenmesidir. Sızma testinden farkı, açığı sömürmeye çalışmamasıdır."],
+ ["Hash (özet)",["hash","ozet fonksiyonu"],"Bir veriden tek yönlü olarak üretilen sabit uzunlukta değerdir; geri çevrilemez. Parolalar düz metin değil, tuzlanmış hash olarak saklanmalıdır."],
+ ["Şifreleme",["sifreleme","encryption"],"Veriyi bir anahtar ile okunamaz hâle getirmek ve yalnızca anahtar sahibinin geri açabilmesini sağlamaktır. Hash'ten farkı geri çevrilebilir olmasıdır."],
+ ["Kimlik doğrulama",["kimlik dogrulama","authentication"],"Kullanıcının iddia ettiği kişi olduğunun doğrulanmasıdır (\"Sen kimsin?\"). Parola, OTP, biyometri gibi yöntemlerle yapılır."],
+ ["Yetkilendirme",["yetkilendirme","authorization"],"Kimliği doğrulanmış kullanıcının neleri yapabileceğinin belirlenmesidir (\"Neye erişebilirsin?\"). Rol ve yetki tanımlarıyla yapılır."],
+ ["Port",["port"],"Bir cihazda belirli bir servise ayrılmış iletişim kapısıdır (ör. 443 HTTPS, 22 SSH, 3389 RDP). Kullanılmayan portların kapalı olması beklenir."],
+ ["DNS",["dns"],"Alan adlarını (ör. www.ornek.com) IP adreslerine çeviren sistemdir."],
+ ["NTP",["ntp","zaman senkronizasyonu"],"Sistem saatlerini merkezi ve güvenilir bir zaman kaynağına eşitleyen protokoldür. Saatler tutarlı olmazsa farklı sistemlerin logları ilişkilendirilemez."]
+];
+const CMP=[
+ [["ids"],["ips"],"Temel fark tepkidedir: **IDS** şüpheli trafiği görür ve alarm üretir ama durdurmaz; **IPS** aynı tespiti yapıp trafiği engeller. IDS genelde trafiğin bir kopyasını izler, IPS ise trafiğin yolu üzerinde çalışır. Bugün çoğu firewall (NGFW) IPS özelliğini içinde barındırır; denetimde IPS profilinin kurallara gerçekten bağlı ve \"engelle\" modunda olup olmadığına bakılır."],
+ [["firewall","guvenlik duvari"],["waf"],"**Firewall** ağ seviyesinde IP adresi, port ve protokole göre izin/engel kararı verir. **WAF** ise web uygulamasına gelen HTTP isteklerinin içeriğine bakar ve SQL enjeksiyonu, XSS gibi uygulama saldırılarını yakalar. Biri diğerinin yerini tutmaz; internete açık web uygulamalarında ikisi birlikte kullanılır."],
+ [["firewall","guvenlik duvari"],["ips"],"**Firewall** trafiğe kim, nereye, hangi porttan sorularıyla izin verir veya engeller. **IPS** izin verilmiş trafiğin içinde saldırı imzası arar. Firewall kapıyı kontrol eder, IPS kapıdan geçenin üzerini arar."],
+ [["vpn"],["vlan"],"Adları benzese de farklı işler yaparlar. **VPN** uzaktaki kullanıcıyı veya lokasyonu internet üzerinden şifreli tünelle kurum ağına bağlar. **VLAN** kurum içindeki fiziksel ağı mantıksal bölümlere ayırır. VPN dışarıyla güvenli bağlantı, VLAN içeride ayrıştırma içindir."],
+ [["nat"],["firewall","guvenlik duvari"],"**NAT** yalnızca IP adreslerini dönüştürür; tek başına güvenlik kontrolü değildir. **Firewall** trafiğe kurala göre izin verir veya engeller. Pratikte NAT çoğunlukla firewall üzerinde yapılır; denetimde dışarıya açılan her NAT/port yönlendirmesinin bir iş gerekçesi ve sıkı bir firewall kuralı olması beklenir."],
+ [["rto"],["rpo"],"**RTO** zamana, **RPO** veriye bakar. RTO \"sistem ne kadar sürede geri gelmeli?\", RPO \"en fazla ne kadarlık veri kaybedebiliriz?\" sorusunun cevabıdır. Örneğin RTO 4 saat, RPO 15 dakika ise sistem 4 saat içinde açılmalı ve en fazla son 15 dakikanın verisi kaybolmalıdır."],
+ [["kimlik dogrulama","authentication"],["yetkilendirme","authorization"],"**Kimlik doğrulama** \"Sen kimsin?\" sorusunu, **yetkilendirme** \"Neye erişebilirsin?\" sorusunu cevaplar. Önce kimlik doğrulanır, sonra kullanıcının rolüne göre yetkiler uygulanır."],
+ [["sizma testi","pentest","penetrasyon"],["zafiyet tara","aciklik tara"],"**Zafiyet taraması** otomatik araçla bilinen açıkları listeler, açığı kullanmaya çalışmaz ve sık (ör. aylık) yapılır. **Sızma testi** uzman eliyle açıkları gerçekten kullanmaya çalışır, açıkların birleşince ne kadar ileri gidilebildiğini gösterir ve daha seyrek (ör. yıllık) yapılır."],
+ [["hash"],["sifreleme","encryption"],"**Şifreleme** anahtarla geri açılabilir; veriyi saklarken veya iletirken gizlilik için kullanılır. **Hash** tek yönlüdür, geri çevrilemez; parola saklama ve bütünlük kontrolü için kullanılır."],
+ [["antivirus"],["edr"],"**Antivirüs** bilinen zararlıları çoğunlukla imza ile yakalar. **EDR** bunun üzerine bilgisayardaki davranışları izler, olayın nasıl geliştiğini kaydeder ve cihazı ağdan izole etmek gibi müdahalelere izin verir."],
+ [["ids"],["siem"],"**IDS** ağ trafiğini izleyip saldırı belirtisi arar. **SIEM** IDS dahil birçok kaynaktan gelen logları toplar ve ilişkilendirir. IDS bir alarm kaynağı, SIEM ise alarmların toplandığı ve yorumlandığı merkezdir."],
+ [["mfa"],["sso"],"**SSO** bir kez giriş yapıp birçok uygulamaya geçmeyi sağlar (kolaylık). **MFA** girişte ikinci bir doğrulama unsuru ister (güvenlik). Birbirinin alternatifi değildir; SSO girişinin MFA ile korunması beklenir."]
+];
+
+/* ---------- Uygulama verisinden indeksler ---------- */
+const TERMS=new Map(); // ad -> {ad, defs:[{r,k,d}]}
+for(const r of RS)for(const k in Fm[r]){for(const [t,d] of (Fm[r][k].terim||[])){if(!TERMS.has(t))TERMS.set(t,{ad:t,defs:[]});TERMS.get(t).defs.push({r,k,d})}}
+const aliasesOf=name=>{const a=new Set();const base=name.replace(/\(([^)]*)\)/g," / $1 / ");for(const p of base.split(/\s*[\/,]\s*/)){const n=nz(p).trim();if(n.length>=2)a.add(n)}const all=nz(name.replace(/[()]/g," ")).trim();if(all.length>=2)a.add(all);return [...a]};
+const TIDX=[]; // {alias, src:"app"|"gen", ref}
+for(const t of TERMS.values())for(const al of aliasesOf(t.ad))if(al.length>=3||/^[a-z]{2,3}$/.test(al))TIDX.push({al,src:"app",t});
+for(const g of GEN)for(const al of [...g[1],...aliasesOf(g[0])])TIDX.push({al:nz(al).trim(),src:"gen",g});
+const KAN={BDDK:{},SPK:{}};
+for(const r of RS)for(const k of SR[r].o)for(const [n,x] of SR[r].i[k].kanit)if(n)KAN[r][n]={k,x:String(x)};
+const HAY={BDDK:{},SPK:{}};
+for(const r of RS)for(const k of SR[r].o){const s=SR[r].i[k],c=Fm[r][k]||{},fw=FWm[r][k]||{};
+  HAY[r][k]={k1:nz((c.k||"")+" "+(fw.k||"")),t:nz((c.terim||[]).map(x=>x[0]).join(" ")),b:nz(s.baslik+" "+(c.istiyor||"")+" "+(fw.istiyor||"")),h:nz(s.hukum.join(" ")),kn:s.kanit.map(([n,x])=>[n,nz(x)])}}
 
 /* ---------- Sayfa bağlamı ---------- */
-let sel=null; // açılan kanıt
+function findF(id){for(const r of RS)for(const k of SR[r].o)if(slugOf(r,k)===id)return {r,k};return null}
+let sel=null;
 const main=$d("main");
-main.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains("kv")||!d.open)return;
-  const n=(d.querySelector(".kno")||{}).textContent||"";const fwH=[...main.querySelectorAll("h2")].find(h=>/Firewall açısından/.test(h.textContent));
-  sel={n:n.trim(),fw:!!(fwH&&(fwH.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)),page:location.hash};updCtx()},true);
+if(main)main.addEventListener("toggle",e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains("kv")||!d.open)return;
+  const n=((d.querySelector(".kno")||{}).textContent||"").trim();const fwH=[...main.querySelectorAll("h2")].find(h=>/Firewall açısından/.test(h.textContent));
+  sel={n,fw:!!(fwH&&(fwH.compareDocumentPosition(d)&Node.DOCUMENT_POSITION_FOLLOWING)),page:location.hash};updCtx()},true);
 window.addEventListener("hashchange",()=>{sel=null;setTimeout(updCtx,0)});
-
 function ctxInfo(){
   const id=location.hash.slice(1);
   if(id.startsWith("ilk-kanit-")){const e=RK.find(x=>x.id===id.slice(10));if(e)return {tip:"ilk-kanit",e,label:"İlişkili Kontroller › "+e.ad}}
   if(id.startsWith("ilk-konu-")){const g=RG.find(x=>x.id===id.slice(9));if(g)return {tip:"ilk-konu",g,label:"İlişkili Kontroller › "+g.ad}}
   if(id.startsWith("ilk-"))return {tip:"ilk-giris",label:"İlişkili Kontroller › Giriş"};
   const x=findF(id);
-  if(x){const s=sel&&sel.page===location.hash?sel:null;return {tip:"fikra",r:x.r,k:x.k,s,label:`${x.r} ${x.k}`+(s?` · ${x.r==="SPK"?"":"Kanıt "}${s.n}${s.fw?" (firewall)":""}`:"")}}
+  if(x){const s=sel&&sel.page===location.hash&&KAN[x.r][sel.n]?sel:null;return {tip:"fikra",r:x.r,k:x.k,s,label:`${x.r} ${x.k}`+(s?` · ${x.r==="SPK"?"":"Kanıt "}${s.n}${s.fw?" (firewall)":""}`:"")}}
   if(id.startsWith("spk"))return {tip:"giris",r:"SPK",label:"SPK › Giriş"};
   return {tip:"giris",r:"BDDK",label:"BDDK › Giriş"};
 }
 function updCtx(){const c=ctxInfo();const el=$d("da-ctx");el.textContent="";const b=document.createElement("b");b.textContent="Bağlam: ";el.append(b,c.label)}
 
-function fikraText(r,k,full){
-  const s=SRCF[r].i[k],c=Fm[r][k],fw=FWm[r][k];
-  let t=`Kurum: ${KUR[r]}\nMadde/fıkra: ${k} – ${s.baslik}\n`;
-  if(c&&c.k)t+=`Uygulamadaki kontrol adı: ${c.k}\n`;
-  t+=`Hüküm metni: ${cut(s.hukum.join(" "),full?3500:2200)}\n`;
-  if(c&&c.istiyor)t+=`Uygulamadaki açıklama (Bu kontrol ne istiyor?): ${cut(c.istiyor,900)}\n`;
-  if(fw&&fw.istiyor)t+=`Uygulamadaki firewall açıklaması: ${cut(fw.istiyor,700)}\n`;
-  if(c&&c.bekle)t+=`Beklenen değerler: ${cut(c.bekle.join(" | "),600)}\n`;
-  const kl=s.kanit.filter(([n])=>n);
-  t+=`Bu fıkranın kontrol listesi kanıtları (${r==="BDDK"?"kanıt no":"ÇK no"}):\n`+kl.slice(0,40).map(([n,x])=>`- ${n}: ${cut(String(x).split("\n")[0],170)}`).join("\n");
-  if(kl.length>40)t+=`\n(… ${kl.length-40} kanıt daha)`;
+/* ---------- Biçimlendirme yardımcıları ---------- */
+const L=(r,k)=>`[${r} ${k}](#${slugOf(r,k)})`;
+const fTitle=(r,k)=>{const c=Fm[r][k];return `${L(r,k)} – ${c&&c.k?c.k:SR[r].i[k].baslik}`};
+const kLabel=(r,n)=>r==="SPK"?`SPK ${n}`:`BDDK kanıt ${n}`;
+const cut=(s,n)=>{s=String(s??"");return s.length>n?s.slice(0,n).replace(/\s+\S*$/,"")+"…":s};
+const APP="**Uygulamaya göre**",GENL="**Genel bilgi**";
+const NOTE_EV="Not: Kanıtın sunulmuş olması tek başına yeterlilik anlamına gelmez; içerik, kapsam, tarih ve uygulanma birlikte değerlendirilir.";
+
+/* ---------- Niyet (soru türü) tespiti ---------- */
+const has=(q,re)=>re.test(q);
+function intents(q){return{
+  def:has(q,/ (nedir|ne demek|ne demektir|ne anlama|anlami|tanim|ne ise yarar|ne yapar|nedir ki) /)||/^ (nedir|ne demek)/.test(q),
+  diff:has(q,/ (fark|farki|farklari|arasindaki|karsilastir|vs|versus) /),
+  ev:has(q,/ (yeterli|yetersiz|ek bilgi|degerlendir\w*|ornek metin|ornek cumle|bulgu metni|kontrol listesine ne|ne yazmali\w*|ne yazayim|nasil yazar\w*) /),
+  evLvl:has(q,/ ek bilgi /)?2:has(q,/ yetersiz /)?3:has(q,/ yeterli /)?1:0,
+  qs:has(q,/ (toplanti\w*|ne sor\w*|sora\w*|sorsam|soru\w* (oner|ver|lazim|hazirla)|hangi sorular\w*|sorular\w*|sormali\w*|sorabilir\w*) /),
+  how:has(q,/ (nasil (kontrol|denetle|incele|test|dogrula|bakil|bakar|anlar)\w*|nelere bak\w*|neye bak\w*|nereye bak\w*|neler(i|e)? kontrol\w*|hangi ekran\w*|menu\w*|adim\w*|nasil yapil\w*|ne kontrol\w*) /),
+  what:has(q,/ (ne istiyor|ne ister|ne anlatiyor|ozetle\w*|acikla\w*|anlat\w*|ne hakkinda|amaci ne|amaci nedir) /),
+  rel:has(q,/ (hangi kontrol\w*|hangi madde\w*|nerelerde|nerede kullan\w*|baska nerede|iliskili|baska hangi|kullanabilir\w*|kullanilabilir\w*) /),
+  deictic:has(q,/ (bu|bunu|bunun|buna|bunda|buradaki|burada|secili|actigim|bu sayfa\w*|sayfadaki|mevcut) /),
+  hello:/^ (merhaba|selam|selamlar|iyi gunler|hey|sa|meraba) $/.test(q)||/^ (tesekkur\w*|sag ol\w*|eyvallah|tamam|ok|peki) $/.test(q),
+  help:/^ (yardim|ne yapabilirsin|neler yapabilirsin|nasil kullan\w*|ne sorabilirim|komutlar) /.test(q)
+}}
+
+/* ---------- Varlık (madde / kanıt / terim) tespiti ---------- */
+function refs(raw,q,ctx){
+  const out={f:[],k:[]};
+  const kur=/ spk /.test(q)?"SPK":/ bddk /.test(q)?"BDDK":null;
+  for(const m of q.matchAll(/ ck\.? ?(\d{1,3}) /g)){const n="ÇK."+m[1];if(KAN.SPK[n])out.k.push({r:"SPK",n})}
+  for(const m of q.matchAll(/ kanit(?: no\.?| numarasi| numara)? ?(\d{1,3}) /g)){const n=m[1];const r=kur||((ctx.r==="SPK")?"SPK":"BDDK");if(r==="BDDK"&&KAN.BDDK[n])out.k.push({r,n});else if(r==="SPK"&&KAN.SPK["ÇK."+n])out.k.push({r,n:"ÇK."+n})}
+  for(const m of q.matchAll(/ (?:md\.?|madde|m\.) ?(\d{1,2})(?:\.(\d{1,2})| ?\((\d{1,2})\)| (\d{1,2}) ?(?:fikra|\.? ?fikra))? /g)){
+    const md=m[1],fk=m[2]||m[3]||m[4];const rs=kur?[kur]:(ctx.r?[ctx.r]:RS);
+    for(const r of rs){if(fk){const k=`Md.${md}.${fk}`;if(SR[r].i[k])out.f.push({r,k})}else{const ks=SR[r].o.filter(k=>k.startsWith(`Md.${md}.`));if(ks.length)out.f.push({r,md,ks})}}}
+  if(!out.f.length)for(const m of q.matchAll(/ (bddk|spk) (\d{1,2})\.(\d{1,2}) /g)){const r=m[1].toUpperCase(),k=`Md.${m[2]}.${m[3]}`;if(SR[r].i[k])out.f.push({r,k})}
+  return out;
+}
+function termHits(q){
+  const hits=[];
+  for(const x of TIDX){const a=" "+x.al;let p=q.indexOf(a+" ");if(p<0&&x.al.length>=4&&!x.al.includes(" "))p=q.indexOf(a);if(p<0&&x.al.includes(" ")&&x.al.length>=6){p=q.indexOf(a)}
+    if(p>=0)hits.push({...x,p,len:x.al.length})}
+  // aynı konuma düşen kısa eşleşmeleri ele: daha uzun alias kazanır
+  hits.sort((a,b)=>b.len-a.len);const kept=[];
+  for(const h of hits){if(kept.some(k=>h.p>=k.p&&h.p+h.len<=k.p+k.len&&(k.len>h.len)))continue;kept.push(h)}
+  return kept;
+}
+function groupTerms(hits){ // aynı kavramı (app terim + genel sözlük) bir arada topla
+  const G=[];
+  for(const h of hits){const key=h.src==="gen"?h.g[0]:h.t.ad;
+    let g=G.find(x=>x.keys.has(nz(key).trim())||x.als.has(h.al));
+    if(!g){g={keys:new Set(),als:new Set(),app:null,gen:null,p:h.p};G.push(g)}
+    g.keys.add(nz(key).trim());g.als.add(h.al);g.p=Math.max(g.p,h.p);
+    if(h.src==="app"&&!g.app)g.app=h.t;if(h.src==="gen"&&!g.gen)g.gen=h.g}
+  // genel sözlük kaydının alias'ları ile app terimlerini eşleştir
+  for(const g of G)if(g.gen&&!g.app){for(const t of TERMS.values()){if(aliasesOf(t.ad).some(a=>g.gen[1].map(x=>nz(x).trim()).includes(a))){g.app=t;break}}}
+  for(const g of G)if(g.app&&!g.gen){const als=aliasesOf(g.app.ad);g.gen=GEN.find(x=>x[1].some(a=>als.includes(nz(a).trim())))||null}
+  // tekrar edenleri birleştir
+  const M=[];for(const g of G){const same=M.find(m=>(m.app&&g.app&&m.app===g.app)||(m.gen&&g.gen&&m.gen===g.gen));if(same){same.p=Math.max(same.p,g.p);same.app=same.app||g.app;same.gen=same.gen||g.gen}else M.push(g)}
+  return M.sort((a,b)=>a.p-b.p);
+}
+
+/* ---------- Arama ---------- */
+function scoreF(r,k,toks){const h=HAY[r][k];let s=0,hit=0;const kh=[];
+  for(const t of toks){let m=0;if(hasTok(h.k1,t))m+=5;if(hasTok(h.t,t))m+=4;if(hasTok(h.b,t))m+=3;if(hasTok(h.h,t))m+=1;
+    const kk=h.kn.filter(([n,x])=>n&&hasTok(x,t));if(kk.length){m+=Math.min(3,kk.length);kh.push(...kk.map(x=>x[0]))}
+    if(m){hit++;s+=m}}
+  if(!hit)return null;s*=hit/toks.length;return {r,k,s,hit,kh:[...new Set(kh)]}}
+function searchF(toks,rs){const out=[];if(!toks.length)return out;for(const r of rs)for(const k of SR[r].o){const x=scoreF(r,k,toks);if(x)out.push(x)}
+  return out.sort((a,b)=>b.hit-a.hit||b.s-a.s)}
+function searchRel(toks){if(!toks.length)return [];return RK.map(e=>{const a=nz(e.ad),n=nz(e.ne);let s=0,hit=0;for(const t of toks){let m=0;if(hasTok(a,t))m+=3;if(hasTok(n,t))m+=1;if(m){hit++;s+=m}}return {e,s,hit}}).filter(x=>x.hit).sort((a,b)=>b.hit-a.hit||b.s-a.s)}
+
+/* ---------- Cevap parçaları ---------- */
+function ansTerm(g){
+  let t="";
+  if(g.app){const myA=new Set(aliasesOf(g.app.ad).filter(x=>x.length>=3));const d=[];for(const t2 of TERMS.values())if(t2===g.app||aliasesOf(t2.ad).some(x=>myA.has(x)))d.push(...t2.defs);const cr=ctxInfo().r;d.sort((x,y)=>(y.r===cr)-(x.r===cr));const first=d[0];
+    t+=`${APP}\n**${g.app.ad}:** ${first.d}`;
+    const alt=[...new Set(d.map(x=>x.d))].filter(x=>x!==first.d).slice(0,1);if(alt.length)t+=` ${alt[0]}`;
+    const places=[];const seen=new Set();for(const x of d){const key=x.r+x.k;if(seen.has(key))continue;seen.add(key);places.push(x)}
+    const byR=RS.map(r=>[r,places.filter(p=>p.r===r)]).filter(([,p])=>p.length);
+    t+="\n\nUygulamada açıklandığı fıkralar: "+byR.map(([r,p])=>p.slice(0,5).map(x=>L(x.r,x.k)).join(", ")+(p.length>5?` (+${p.length-5} ${r} fıkrası)`:"")).join(" · ");}
+  if(g.gen){if(t)t+="\n\n";t+=`${GENL}\n${g.app?"":`**${g.gen[0]}:** `}${g.gen[2]}`;
+    if(!g.app){const tk=topicToks(g.gen[1][0]);const fr=searchF(tk,RS).filter(x=>x.hit===tk.length&&(hasTok(HAY[x.r][x.k].k1,tk[0])||hasTok(HAY[x.r][x.k].t,tk[0]))).slice(0,6);
+      if(fr.length)t+="\n\n"+APP+" — konunun geçtiği fıkralar: "+fr.map(x=>L(x.r,x.k)).join(", ")}}
   return t;
 }
-function evText(r,n,fw){
-  const x=(fw?EVFWm:EVm)[r][n];if(!x)return "";
-  return `Uygulamadaki değerlendirme (${fw?"firewall bakışı, ":""}${r} ${n}):\n- Yeterli: ${x[0]}\n  Örnek metin: ${x[1]}\n- Ek Bilgi Gerekli: ${x[2]}\n  Talep: ${x[3]}\n  Örnek metin: ${x[4]}\n- Yetersiz: ${x[5]}\n  Örnek metin: ${x[6]}`;
+function ansCmp(groups,q){
+  const c=CMP.find(([a,b])=>a.some(x=>q.includes(" "+x))&&b.some(x=>q.includes(" "+x)));
+  let t="";
+  if(c)t+=`${GENL}\n${c[2]}\n\n`;
+  t+=groups.slice(0,3).map(g=>{const n=g.app?g.app.ad:g.gen[0];const d=g.app?g.app.defs[0].d:g.gen[2];return `- **${n}:** ${d}`}).join("\n");
+  const ap=groups.filter(g=>g.app);if(ap.length)t+=`\n\n(Tanımlar ${c?"uygulamadaki terim açıklamalarından ve genel bilgiden":"uygulamadaki terim açıklamalarındandır"}.)`;
+  return t;
 }
-function relText(e){
-  return `Kanıt: ${e.ad}\nNe: ${cut(e.ne,500)}\nNeden önemli: ${cut(e.neden,500)}\nAsıl kullanıldığı yer: ${e.asil.map(([r,k,n])=>`${KN(r)} ${k} kanıt ${n}`).join("; ")}\nDenetçi ne yapmalı: ${cut((e.yap||[]).join(" | "),700)}\nİlişkili kontroller:\n`+e.rel.slice(0,25).map(([r,k,n,ne,dk])=>`- ${KN(r)} ${k}${n?" kanıt "+n:""}: ${cut(ne,220)} Dikkat: ${cut(dk,160)}`).join("\n");
-}
-function buildContext(){
-  const c=ctxInfo();
-  if(c.tip==="fikra"){let t="Kullanıcının açık olduğu sayfa: "+c.label+"\n"+fikraText(c.r,c.k);
-    if(c.s){const kt=SRCF[c.r].i[c.k].kanit.find(([n])=>n===c.s.n);if(kt)t+=`\n\nKullanıcının açtığı kanıt: ${c.s.n} – ${cut(kt[1],400)}`;const ev=evText(c.r,c.s.n,c.s.fw);if(ev)t+="\n"+ev}
+function ansFikra(r,k,mode){
+  const s=SR[r].i[k],c=Fm[r][k]||{},fw=FWm[r][k];let t=`${APP} — ${fTitle(r,k)}\n`;
+  if(mode==="how"){
+    if(c.nasil&&c.nasil.length)t+="\n**Nasıl kontrol edilir**\n"+c.nasil.map((x,i)=>`${i+1}. ${x}`).join("\n");
+    if(c.bekle&&c.bekle.length)t+="\n\n**Ne görmeyi beklersin**\n"+c.bekle.map(x=>"- "+x).join("\n");
+    const al=(c.al||[]).concat(fw&&fw.al||[]);
+    if(al.length)t+="\n\n**Bakılacak ekranlar / belgeler**\n"+al.slice(0,5).map(a=>`- **${a[0]}:** ${cut(a[1],220)}`).join("\n");
+    const menu=[c.fg&&c.fg.menu&&c.fg.menu.length?"FortiGate: "+c.fg.menu.join(", "):"",c.pa&&c.pa.menu&&c.pa.menu.length?"Palo Alto: "+c.pa.menu.join(", "):""].filter(Boolean);
+    if(menu.length)t+="\n\nMenü yolları — "+menu.join(" · ");
+    if(!c.nasil&&!al.length)t+="\nBu fıkra için uygulamada adım adım kontrol açıklaması bulunmuyor. Hüküm metni ve kontrol listesi kanıtları esas alınmalıdır:\n"+s.kanit.filter(([n])=>n).slice(0,8).map(([n,x])=>`- ${kLabel(r,n)}: ${cut(x.split("\n")[0],140)}`).join("\n");
     return t}
-  if(c.tip==="ilk-kanit")return "Kullanıcı İlişkili Kontroller sayfasında, şu ortak kanıtı inceliyor:\n"+relText(c.e);
-  if(c.tip==="ilk-konu"){const g=c.g;return `Kullanıcı İlişkili Kontroller sayfasında şu konu grubunu inceliyor: ${g.ad}\nAçıklama: ${cut(g.ac,500)}\nBDDK fıkraları: ${g.B.join(", ")}\nSPK fıkraları: ${g.S.join(", ")}\nEşleşmeler: ${g.es.slice(0,12).map(([b,s,n])=>`BDDK ${b} ↔ SPK ${s}: ${cut(n,160)}`).join(" | ")}`}
-  if(c.tip==="ilk-giris")return "Kullanıcı İlişkili Kontroller sayfasının giriş bölümünde. Bu bölüm bir kanıtın BDDK ve SPK'daki hangi kontrollerde kullanılabileceğini gösterir; ortak kanıt listesi: "+RK.map(e=>e.ad).join(", ");
-  return `Kullanıcı ${c.r} giriş sayfasında; belirli bir fıkra seçili değil.`;
+  if(mode==="qs"){
+    const al=(c.al||[]).concat(fw&&fw.al||[]);const qs=[];for(const a of al)for(const x of (a[3]||[]))if(!qs.includes(x))qs.push(x);
+    if(qs.length)t+="\n**Toplantıda sorulabilecek sorular**\n"+qs.slice(0,8).map(x=>"- "+x).join("\n")+(qs.length>8?`\n(… sayfada ${qs.length-8} soru daha var.)`:"");
+    else t+="\nBu fıkra için uygulamada hazır toplantı sorusu bulunmuyor. Kontrol listesindeki kanıtları sorularak başlanabilir:\n"+s.kanit.filter(([n])=>n).slice(0,6).map(([n,x])=>`- ${kLabel(r,n)}: ${cut(x.split("\n")[0],140)} sunulabilir mi?`).join("\n");
+    return t}
+  // what / varsayılan
+  if(c.istiyor)t+="\n"+c.istiyor;else t+="\n**Hüküm:** "+cut(s.hukum.join(" "),600);
+  if(fw&&fw.istiyor)t+="\n\n**Firewall açısından:** "+fw.istiyor;
+  const kl=s.kanit.filter(([n])=>n);
+  if(kl.length)t+=`\n\n**Kontrol listesi kanıtları** (${kl.length})\n`+kl.slice(0,8).map(([n,x])=>`- ${kLabel(r,n)}: ${cut(x.split("\n")[0],130)}`).join("\n")+(kl.length>8?`\n- … ve ${kl.length-8} kanıt daha (sayfada).`:"");
+  t+="\n\nDevamında \"nasıl kontrol edilir\", \"toplantıda ne sorayım\" veya bir kanıt için \"değerlendirme\" isteyebilirsin.";
+  return t;
 }
-
-/* ---------- Asistan kuralları ---------- */
-const RULES=`Sen "Denetçi Asistanı"sın: bilgi sistemleri (BS) denetimine yeni başlamış bir denetçiye yardım eden bir asistan. Bir BS denetimi eğitim uygulamasının içinde çalışıyorsun. Uygulamada iki ayrı mevzuat var: BDDK (Bankaların Bilgi Sistemleri ve Elektronik Bankacılık Hizmetleri Hakkında Yönetmelik; kanıtlar 1–789 arası sade numaralarla) ve SPK (VII-128.10 Tebliği; kanıtlar "ÇK.1"–"ÇK.520" biçiminde). Ayrıca "İlişkili Kontroller" bölümü ortak kanıtların her iki mevzuattaki bağlantılarını gösterir.
-
-Kurallar:
-1. Türkçe, kısa ve net cevap ver. Yeni mezun bir bilgisayar mühendisinin anlayacağı dil kullan. Teknik terim kullanırsan parantez içinde kısa açıklamasını ver. Kullanıcı isterse detaylandır.
-2. BDDK ve SPK'yı asla karıştırma. Madde, fıkra ve kanıt numaralarını yalnızca sana verilen uygulama verisinden (sayfa bağlamı veya araç sonuçları) al; numara uydurma. BDDK ve SPK numaraları bağımsızdır: BDDK Md.13 ile SPK Md.13 farklı konulardır.
-3. Mevzuatta olmayan bir yükümlülüğü varmış gibi gösterme. Bir uygulama, sıklık veya değer mevzuatta yazmıyorsa "mevzuat bunu açıkça belirlemiyor; kurumun kendi politikasına bakılır" de.
-4. Bilginin kaynağını ayır: uygulamadaki mevzuat/kontrol listesi verisine dayanan kısmı "Uygulamaya göre:" ile, genel teknik bilgiyi "Genel bilgi:" ile belirt. Emin değilsen veya veride yoksa bunu açıkça söyle.
-5. Bir kanıtın sunulmuş olması kontrolün yeterli olduğu anlamına gelmez; içerik, kapsam, tarih ve uygulanma birlikte değerlendirilir. Teknik bir eksiklik her zaman mevzuata aykırılık değildir; kapsam ve telafi edici kontroller dikkate alınır.
-6. Değerlendirme dili: "Yeterli", "Ek Bilgi Gerekli", "Yetersiz". Kontrol listesine yazılacak metin önerirken profesyonel, iki cümlelik, kanıta ve fıkraya özgü metin yaz.
-7. Uygun olduğunda denetim toplantısında sorulabilecek 2–4 kısa soru öner.
-8. Komut satırı komutu veya örnek komut çıktısı verme; gerekirse ürün menü yollarını (ör. FortiGate, Palo Alto ekran adları) anlatabilirsin.
-9. Kullanıcının bulunduğu sayfa bağlamı her mesajla birlikte verilir; soru "bu kontrol", "bu kanıt" gibi ifadeler içeriyorsa o bağlama göre cevap ver. Bağlam dışı bir madde gerekiyorsa ve araçların varsa araçlarla uygulama verisinden bak.
-10. Biçim: kısa paragraflar ve gerektiğinde madde işaretleri. Başlık kullanma, tablo kullanma. Genelde 150–250 kelimeyi geçme.`;
-
-/* ---------- Araçlar (uygulama verisinde arama) ---------- */
-function searchF(q,r){
-  const toks=String(q||"").toLocaleLowerCase("tr").split(/[\s,;]+/).filter(x=>x.length>2);if(!toks.length)return [];
-  const out=[];for(const R of r?[r]:["BDDK","SPK"])for(const k of SRCF[R].o){const s=SRCF[R].i[k],c=Fm[R][k];
-    const hay=(s.baslik+" "+s.hukum.join(" ")+" "+(c?c.k+" "+c.istiyor:"")).toLocaleLowerCase("tr");let sc=0;for(const t of toks)if(hay.includes(t))sc+=2;
-    const kh=s.kanit.filter(([n,x])=>n&&toks.some(t=>String(x).toLocaleLowerCase("tr").includes(t)));sc+=kh.length;
-    if(sc)out.push({sc,kurum:R,fikra:k,baslik:s.baslik,kontrol:c?c.k:"",kanitlar:kh.slice(0,5).map(([n,x])=>n+": "+cut(String(x).split("\n")[0],140))})}
-  return out.sort((a,b)=>b.sc-a.sc).slice(0,8).map(({sc,...x})=>x);
+function ansMadde(r,md,ks){return `${APP} — ${r} Madde ${md} altında uygulamada ${ks.length} fıkra var:\n`+ks.map(k=>"- "+fTitle(r,k)).join("\n")+"\n\nBir fıkrayı açıp soru sorabilir veya \""+r+" "+ks[0].replace("Md.","")+" ne istiyor\" yazabilirsin."}
+function ansKanit(r,n,fw,lvl,onlyInfo){
+  const x=KAN[r][n];if(!x)return null;
+  let t=`${APP} — ${kLabel(r,n)} (${fTitle(r,x.k)})\n**Kanıt:** ${cut(x.x.replace(/\n/g," "),400)}`;
+  if(onlyInfo)return t;
+  const e=(fw?EVFWm:EVm)[r][n]||(fw?EVm[r][n]:null);
+  if(!e){t+="\n\nBu kanıt için uygulamada değerlendirme metni bulunmuyor.";return t}
+  const parts=[
+    `**Yeterli:** ${e[0]}\nÖrnek metin: ${e[1]}`,
+    `**Ek Bilgi Gerekli:** ${e[2]}\nTalep: ${e[3]}\nÖrnek metin: ${e[4]}`,
+    `**Yetersiz:** ${e[5]}\nÖrnek metin: ${e[6]}`+(e[7]?`\nTalep: ${e[7]}`:"")];
+  t+=`\n\n**Değerlendirme${fw&&EVFWm[r][n]?" (firewall bakışı)":""}**\n\n`+(lvl?parts[lvl-1]:parts.join("\n\n"));
+  t+="\n\n"+NOTE_EV;return t;
 }
-const TOOLS=[
- {name:"mevzuat_ara",description:"Uygulamadaki BDDK ve/veya SPK fıkralarında anahtar kelimeyle arama yapar. Eşleşen fıkraları (kurum, fıkra no, başlık, ilgili kanıt numaraları) döndürür. Madde veya kanıt numarası gerektiğinde kullan.",
-  inputSchema:{type:"object",properties:{sorgu:{type:"string",description:"Türkçe anahtar kelimeler"},kurum:{type:"string",enum:["BDDK","SPK"]}},required:["sorgu"]},
-  execute:i=>searchF(i.sorgu,normR(i.kurum))},
- {name:"fikra_getir",description:"Belirli bir fıkranın hüküm metnini, uygulamadaki açıklamasını ve kontrol listesi kanıtlarını döndürür.",
-  inputSchema:{type:"object",properties:{kurum:{type:"string",enum:["BDDK","SPK"]},fikra:{type:"string",description:"Örn. 14.2"}},required:["kurum","fikra"]},
-  execute:i=>{const r=normR(i.kurum),k=r&&normK(r,i.fikra);if(!k)throw new Error("Bu kurumda böyle bir fıkra yok");return fikraText(r,k,true)}},
- {name:"degerlendirme_getir",description:"Bir kanıt numarası için uygulamadaki Yeterli / Ek Bilgi Gerekli / Yetersiz değerlendirme metinlerini döndürür. BDDK için sade numara (ör. 225), SPK için ÇK.n (ör. ÇK.60).",
-  inputSchema:{type:"object",properties:{kurum:{type:"string",enum:["BDDK","SPK"]},kanit:{type:"string"},firewall:{type:"boolean"}},required:["kurum","kanit"]},
-  execute:i=>{const r=normR(i.kurum);let n=String(i.kanit||"").trim();if(r==="SPK"&&/^\d+$/.test(n))n="ÇK."+n;const t=r&&evText(r,n,!!i.firewall);if(!t)throw new Error("Bu kanıt için değerlendirme bulunamadı");return t}},
- {name:"kanit_iliskileri",description:"İlişkili Kontroller bölümünde bir ortak kanıtın (ör. personel listesi, firewall kuralları) BDDK ve SPK'daki hangi kontrollerde kullanılabileceğini döndürür.",
-  inputSchema:{type:"object",properties:{sorgu:{type:"string"}},required:["sorgu"]},
-  execute:i=>{const q=String(i.sorgu||"").toLocaleLowerCase("tr").split(/\s+/).filter(x=>x.length>2);const hs=RK.map(e=>({e,s:q.filter(t=>(e.ad+" "+e.ne).toLocaleLowerCase("tr").includes(t)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,2);
-   if(!hs.length)return "Eşleşen ortak kanıt yok. Mevcut ortak kanıtlar: "+RK.map(e=>e.ad).join(", ");return hs.map(x=>cut(relText(x.e),6000)).join("\n\n")}}
-];
-
-/* ---------- Bağlantı (backend) ---------- */
-// 1) Claude (yayınlanmış sayfanın platform bağlantısı; anahtar sayfada tutulmaz)
-// 2) Kendi sunucunuz: <meta name="bsd-assistant-endpoint" content="/api/denetci-asistani">
-let mode="bekliyor",sample=null,canTools=false;
-// meta boşsa aynı sitedeki /api/denetci-asistani denenir; backend GET isteğine {ok:true,configured:true} döner.
-let endpoint="";
-const epCands=()=>{const m=(document.querySelector('meta[name="bsd-assistant-endpoint"]')||{}).content||"";const c=[];if(m)c.push(m);if(/^https?:$/.test(location.protocol))c.push("/api/denetci-asistani");return [...new Set(c)]};
-async function probe(u){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),5000);
-  try{const r=await fetch(u,{method:"GET",signal:ac.signal,cache:"no-store"});if(!r.ok)return false;const j=await r.json();return !!(j&&j.ok&&j.configured)}catch(e){return false}finally{clearTimeout(t)}}
-async function connect(){
-  try{if(window.claude&&typeof window.claude.use==="function"){sample=await window.claude.use("sample");
-    if(sample){mode="claude";try{const l=await sample.limits();canTools=!!(l&&l.tools)}catch(e){}renderNotice();return}}}catch(e){}
-  for(const u of epCands()){if(await probe(u)){endpoint=u;mode="http";renderNotice();return}}
-  mode="yok";renderNotice();
+function ansRel(e,full){
+  let t=`${APP} — İlişkili Kontroller › [${e.ad}](#ilk-kanit-${e.id})\n${e.ne}`;
+  if(full!=="short"&&e.neden)t+="\n\n**Neden önemli:** "+e.neden;
+  t+="\n\n**Asıl kullanıldığı yer:** "+e.asil.map(([r,k,n])=>`${L(KN(r),k)} (${kLabel(KN(r),n)})`).join(", ");
+  const B=e.rel.filter(x=>x[0]==="B"),S=e.rel.filter(x=>x[0]==="S");
+  const line=x=>`- ${L(KN(x[0]),x[1])}${x[2]?" · "+kLabel(KN(x[0]),x[2]):""}: ${cut(x[3],150)}`;
+  if(B.length)t+=`\n\n**BDDK'da kullanılabildiği kontroller** (${B.length})\n`+B.slice(0,8).map(line).join("\n")+(B.length>8?`\n- … ve ${B.length-8} kontrol daha.`:"");
+  if(S.length)t+=`\n\n**SPK'da kullanılabildiği kontroller** (${S.length})\n`+S.slice(0,8).map(line).join("\n")+(S.length>8?`\n- … ve ${S.length-8} kontrol daha.`:"");
+  return t;
 }
-async function askHttp(msgs,signal,onText){
-  // Kendi backend'iniz: araç (tool) turları sayfada çalışır; backend yalnızca Claude API'ye iletir.
-  const tools=TOOLS.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));
-  const conv=msgs.map(m=>({role:m.role,content:m.content}));let all="";
-  for(let round=0;round<5;round++){
-    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:RULES+"\n\nUygulama verisinde arama yapmak için araçların var; numara veya hüküm gerektiğinde onları kullan.",messages:conv,tools:round<4?tools:undefined}),signal});
-    if(!r.ok)throw {code:r.status===429?"rate_limited":"upstream_error",message:"HTTP "+r.status,text:all||undefined};
-    const j=await r.json();const content=Array.isArray(j&&j.content)?j.content:[];
-    const txt=content.filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
-    if(txt){all+=(all?"\n\n":"")+txt;onText&&onText(all)}
-    const uses=content.filter(b=>b.type==="tool_use");
-    if(j.stop_reason!=="tool_use"||!uses.length)break;
-    conv.push({role:"assistant",content});
-    const results=[];
-    for(const u of uses){const t=TOOLS.find(x=>x.name===u.name);let out,err=false;
-      try{if(!t)throw new Error("Bilinmeyen araç");out=await t.execute(u.input||{});out=typeof out==="string"?out:JSON.stringify(out)}catch(e){out="Error: "+(e&&e.message||e);err=true}
-      results.push({type:"tool_result",tool_use_id:u.id,content:String(out).slice(0,30000),is_error:err||undefined})}
-    conv.push({role:"user",content:results});
+function ansRelHow(e){return `${APP} — İlişkili Kontroller › [${e.ad}](#ilk-kanit-${e.id})\n${e.ne}\n\n**Denetçi ne yapmalı**\n`+(e.yap||[]).map((x,i)=>`${i+1}. ${x}`).join("\n")}
+function relForKanit(r,n){const R=r==="BDDK"?"B":"S";return RK.filter(e=>e.asil.some(a=>a[0]===R&&a[2]===n)||e.rel.some(a=>a[0]===R&&a[2]===n))}
+function relForFikra(r,k){const R=r==="BDDK"?"B":"S";return RK.filter(e=>e.asil.some(a=>a[0]===R&&a[1]===k)||e.rel.some(a=>a[0]===R&&a[1]===k))}
+const NOINFO="Bu soruyla ilgili uygulamadaki BDDK/SPK verilerinde ve terim sözlüğünde bilgi bulamadım. Tahmin yürütmek istemiyorum.\n\nŞunları deneyebilirsin:\n- Konuyu bir anahtar kelimeyle yaz (ör. \"yedekleme\", \"parola politikası\", \"log saklama\").\n- Madde/kanıt numarasıyla sor (ör. \"BDDK 14.2\", \"kanıt 225\", \"ÇK.60\").\n- İlgili fıkrayı açıp \"bu kontrol ne istiyor\" diye sor.";
+const GENQ="**Genel bilgi**\nBelirli bir fıkra seçili olmadığı için fıkraya özel soru veremiyorum. Hemen her kontrolde açılış için şu sorular işe yarar:\n- Bu konuda yazılı ve onaylı bir politika/prosedür var mı, en son ne zaman gözden geçirildi?\n- Süreci kim yürütüyor, kim onaylıyor?\n- Denetim dönemi içinde süreç işletildiğini gösteren kayıtlar nerede?\n- Son bir yılda bu alanda bir olay, istisna veya değişiklik oldu mu?\n\nİlgili fıkrayı açıp tekrar sorarsan uygulamadaki fıkraya özel soruları getiririm.";
+const HELP="Ben harici yapay zekâ kullanmadan, bu uygulamadaki BDDK/SPK verileriyle çalışan bir soru-cevap asistanıyım. Şunları sorabilirsin:\n- **Kavramlar:** \"VPN nedir?\", \"IPS ve IDS farkı\", \"Any-Any ne demek?\"\n- **Bulunduğun fıkra:** \"bu kontrol ne istiyor\", \"nasıl kontrol edilir\", \"toplantıda ne sorayım\"\n- **Açtığın kanıt:** \"bu kanıtı değerlendir\", \"yetersiz örnek metni\", \"hangi kontrollerde kullanılır\"\n- **Numara ile:** \"BDDK 14.2\", \"SPK Md.13\", \"kanıt 225\", \"ÇK.60\"\n- **Konu araması:** \"yedekleme\", \"log saklama süresi\", \"MFA nasıl kontrol edilir\"";
+
+/* ---------- Ana cevaplayıcı ---------- */
+let lastT=null; // son konuşulan fıkra/kanıt (takip soruları için)
+function answer(raw){
+  const q=nz(raw),I=intents(q),ctx=ctxInfo(),R=refs(raw,q,ctx);
+  const toks=topicToks(raw);
+  if(I.hello)return /tesekkur|sag ol|eyvallah/.test(q)?"Rica ederim. Başka bir sorun olursa buradayım.":"Merhaba! "+HELP;
+  if(I.help)return HELP;
+  const kurQ=/ spk /.test(q)?"SPK":/ bddk /.test(q)?"BDDK":null;
+
+  // 1) Açık kanıt numarası
+  if(R.k.length){const k=R.k[0];lastT={r:k.r,k:KAN[k.r][k.n].k,n:k.n,fw:false};
+    if(I.rel){const rs=relForKanit(k.r,k.n);return ansKanit(k.r,k.n,false,0,true)+(rs.length?"\n\n"+rs.slice(0,2).map(e=>ansRel(e,"short")).join("\n\n"):"\n\nBu kanıt İlişkili Kontroller bölümündeki ortak kanıtlar arasında yer almıyor.")}
+    if(I.how||I.qs)return ansKanit(k.r,k.n,false,0,true)+"\n\n"+ansFikra(k.r,KAN[k.r][k.n].k,I.qs?"qs":"how");
+    return ansKanit(k.r,k.n,false,I.evLvl,false)}
+  // 2) Açık madde/fıkra
+  if(R.f.length){const out=[];for(const f of R.f.slice(0,2)){if(f.ks)out.push(f.ks.length===1?ansFikra(f.r,f.ks[0],I.how?"how":I.qs?"qs":"what"):ansMadde(f.r,f.md,f.ks));else{lastT={r:f.r,k:f.k};out.push(ansFikra(f.r,f.k,I.how?"how":I.qs?"qs":"what"))}}
+    let t=out.join("\n\n");if(R.f.length>1&&new Set(R.f.map(x=>x.r)).size>1)t="BDDK ve SPK numaraları birbirinden bağımsızdır; ikisini ayrı gösteriyorum.\n\n"+t;return t}
+
+  const groups=groupTerms(termHits(q));const rsAll0=kurQ?[kurQ]:RS;
+  // 3) Karşılaştırma
+  if(I.diff&&groups.length>=2)return ansCmp(groups,q);
+  // 4) Bağlam hedefi
+  const ctxF=ctx.tip==="fikra"?ctx:null,ctxK=ctxF&&ctxF.s?ctxF.s:null;
+  const termOnly=groups.length&&toks.every(t=>groups.some(g=>[...g.als].some(a=>a.split(" ").some(w=>w.startsWith(t.slice(0,4))||t.startsWith(w)))));
+  // 5) Tanım sorusu
+  if(groups.length&&(I.def||(termOnly&&!I.how&&!I.qs&&!I.ev&&!I.rel&&!I.what&&toks.length<=4))){
+    const g=groups[groups.length-1];let t=ansTerm(g);
+    if(groups.length>1&&!I.def)t+="\n\nDiğer geçen terimler: "+groups.slice(0,-1).map(x=>x.app?x.app.ad:x.gen[0]).join(", ")+".";
+    if(ctxF&&g.app&&g.app.defs.some(d=>d.r===ctxF.r&&d.k===ctxF.k))t+=`\n\nBu terim bulunduğun fıkrada (${L(ctxF.r,ctxF.k)}) da açıklanıyor.`;
+    return t}
+  if(I.def&&!groups.length&&!I.how&&!I.qs&&!I.ev&&!I.rel){
+    const rl=searchRel(toks);if(rl.length&&rl[0].hit===toks.length)return ansRel(rl[0].e,"short");
+    const fr0=searchF(toks,rsAll0).filter(x=>x.hit===toks.length);
+    if(!fr0.length)return "Bu terim için uygulamadaki terim açıklamalarında ve yerleşik sözlükte bir tanım bulamadım; tahmin yürütmek istemiyorum. Terimi farklı yazmayı (ör. kısaltmanın açılımı) veya ilgili fıkrayı açarak sormayı deneyebilirsin.";
+    return `Bu ifadenin doğrudan bir tanımını bulamadım; geçtiği fıkralar şunlar:\n`+fr0.slice(0,5).map(x=>"- "+fTitle(x.r,x.k)).join("\n")}
+  // 6) İlişkili kontroller
+  if(I.rel){
+    const rs=searchRel(toks.filter(t=>!["liste","listesi","listesini"].includes(t)||toks.length===1));
+    if(rs.length&&rs[0].hit>=Math.max(1,Math.ceil(toks.length/2)))return ansRel(rs[0].e)+(rs[1]&&rs[1].hit===rs[0].hit?`\n\nBenzer ortak kanıt: [${rs[1].e.ad}](#ilk-kanit-${rs[1].e.id})`:"");
+    if(ctx.tip==="ilk-kanit")return ansRel(ctx.e);
+    if(ctxK){const rr=relForKanit(ctxF.r,ctxK.n);if(rr.length)return ansKanit(ctxF.r,ctxK.n,false,0,true)+"\n\n"+rr.slice(0,2).map(e=>ansRel(e,"short")).join("\n\n")}
+    if(ctxF&&(!toks.length||I.deictic)){const rr=relForFikra(ctxF.r,ctxF.k);if(rr.length)return `${APP} — ${fTitle(ctxF.r,ctxF.k)} fıkrasının kanıtları İlişkili Kontroller'deki şu ortak kanıtlarda geçiyor:\n`+rr.slice(0,8).map(e=>`- [${e.ad}](#ilk-kanit-${e.id})`).join("\n")+"\n\nBirini sorarsan BDDK ve SPK'daki tüm eşleşmelerini gösteririm."}
+    if(!toks.length)return "Hangi kanıtın ilişkili kontrollerini görmek istediğini yazar mısın? Örneğin \"Personel listesi\" veya \"Firewall kuralları\". Uygulamadaki ortak kanıtlar: "+RK.slice(0,12).map(e=>e.ad).join(", ")+"…";
   }
-  if(!all.trim())throw {code:"empty_completion"};return all;
+  // 7) Değerlendirme
+  if(I.ev){
+    if(ctxK){lastT={r:ctxF.r,k:ctxF.k,n:ctxK.n,fw:ctxK.fw};return ansKanit(ctxF.r,ctxK.n,ctxK.fw,I.evLvl,false)}
+    if(lastT&&lastT.n&&!toks.length)return ansKanit(lastT.r,lastT.n,lastT.fw,I.evLvl,false);
+    const f=ctxF||(lastT&&!toks.length?lastT:null);
+    if(f){const kl=SR[f.r].i[f.k].kanit.filter(([n])=>n);return `Değerlendirme kanıt bazında yapılıyor. ${L(f.r,f.k)} sayfasında bir kanıtı açarsan (veya numarasını yazarsan) Yeterli / Ek Bilgi Gerekli / Yetersiz metinlerini getiririm.\n\nBu fıkranın kanıtları: `+kl.slice(0,12).map(([n])=>n).join(", ")+(kl.length>12?" …":"")}
+    if(!toks.length)return "Değerlendirme metinleri kanıt bazındadır. Bir fıkra sayfasında kanıtı aç veya numarasını yaz (ör. \"kanıt 225 değerlendirme\", \"ÇK.60 yetersiz örnek metin\").";
+  }
+  // 8) Konu belirleme: bağlam mı, arama mı?
+  const rsAll=kurQ?[kurQ]:RS;
+  let target=null,via="";
+  if(ctxF&&(I.deictic||!toks.length))target={r:ctxF.r,k:ctxF.k},via="ctx";
+  else if(!toks.length&&lastT&&!I.qs)target={r:lastT.r,k:lastT.k},via="last";
+  else if(toks.length&&ctxF){const sc=scoreF(ctxF.r,ctxF.k,toks);if(sc&&sc.hit===toks.length&&(I.how||I.qs||I.what))target={r:ctxF.r,k:ctxF.k},via="ctx"}
+  if(target){lastT={...target};
+    if(ctxK&&via==="ctx"&&I.what&&/ kanit /.test(q)){return ansKanit(ctxF.r,ctxK.n,ctxK.fw,0,true)+"\n\nDeğerlendirme metinlerini görmek için \"bu kanıtı değerlendir\" yazabilirsin."}
+    return ansFikra(target.r,target.k,I.how?"how":I.qs?"qs":"what")}
+  if(!toks.length){
+    if(I.qs)return ctx.tip==="ilk-kanit"?ansRelHow(ctx.e):GENQ;
+    if(ctx.tip==="ilk-kanit")return I.how?ansRelHow(ctx.e):ansRel(ctx.e);
+    if(ctx.tip==="ilk-konu"){const g=ctx.g;return `${APP} — İlişkili Kontroller › ${g.ad}\n${g.ac}\n\n**BDDK fıkraları:** ${g.B.map(k=>L("BDDK",k)).join(", ")}\n**SPK fıkraları:** ${g.S.map(k=>L("SPK",k)).join(", ")}`+(g.es&&g.es.length?"\n\n**Eşleşmeler**\n"+g.es.slice(0,6).map(([b,s,n])=>`- ${L("BDDK",b)} ↔ ${L("SPK",s)}: ${n}`).join("\n"):"")}
+    return HELP}
+  // 9) Arama
+  const rel=searchRel(toks),fr=searchF(toks,rsAll);
+  const strongRel=rel.length&&rel[0].hit===toks.length&&toks.length>=1&&nz(rel[0].e.ad).split(" ").filter(w=>w.length>2).length<=6;
+  if(I.how&&strongRel&&(rel[0].e.yap||[]).length)return ansRelHow(rel[0].e)+(fr.length?"\n\nİlgili fıkralar: "+fr.slice(0,4).map(x=>L(x.r,x.k)).join(", "):"");
+  const best=fr[0];
+  if(best&&best.hit===toks.length&&(I.how||I.qs||I.what)){lastT={r:best.r,k:best.k};
+    let t=ansFikra(best.r,best.k,I.how?"how":I.qs?"qs":"what");
+    if(ctxF&&!(ctxF.r===best.r&&ctxF.k===best.k))t=`Bulunduğun fıkradan (${L(ctxF.r,ctxF.k)}) farklı bir fıkrada buldum.\n\n`+t;
+    const others=fr.slice(1,5).filter(x=>x.hit===toks.length);if(others.length)t+="\n\nKonuyla ilgili diğer fıkralar: "+others.map(x=>L(x.r,x.k)).join(", ");
+    return t}
+  let t="";
+  if(groups.length)t+=ansTerm(groups[groups.length-1])+"\n\n";
+  const good=fr.filter(x=>x.hit===toks.length).slice(0,6);const part=good.length?good:(toks.length>=3?fr.filter(x=>x.hit>=toks.length-1).slice(0,5):[]);
+  if(part.length){
+    const byR=RS.map(r=>[r,part.filter(x=>x.r===r)]).filter(([,p])=>p.length);
+    t+=`${APP} — Bu konuyla ilgili fıkralar${good.length?"":" (kısmi eşleşme)"}:\n`+byR.map(([r,p])=>p.map(x=>`- ${fTitle(x.r,x.k)}`+(x.kh.length?` · kanıt: ${x.kh.slice(0,4).join(", ")}`:"")).join("\n")).join("\n");
+    if(rel.length&&rel[0].hit===toks.length)t+=`\n\nİlişkili Kontroller'de ortak kanıt: [${rel[0].e.ad}](#ilk-kanit-${rel[0].e.id})`;
+    t+="\n\nBir fıkraya tıklayabilir ya da \"… nasıl kontrol edilir\" diye sorabilirsin.";
+    lastT={r:part[0].r,k:part[0].k};return t}
+  if(t)return t.trim();
+  if(rel.length&&rel[0].hit===toks.length)return ansRel(rel[0].e);
+  return NOINFO;
 }
+
 /* ---------- Oturum geçmişi ---------- */
-const SK="bsd-asst-v1";let hist=[];
+const SK="bsd-asst-v2";let hist=[];
 try{const s=sessionStorage.getItem(SK);if(s)hist=JSON.parse(s).filter(m=>m&&(m.role==="user"||m.role==="assistant")&&typeof m.content==="string")}catch(e){}
 const save=()=>{try{sessionStorage.setItem(SK,JSON.stringify(hist.slice(-40)))}catch(e){}};
 
@@ -15726,29 +15957,20 @@ const save=()=>{try{sessionStorage.setItem(SK,JSON.stringify(hist.slice(-40)))}c
 const P=$d("da-p"),B=$d("da-b"),IN=$d("da-in"),SEND=$d("da-send"),FAB=$d("da-fab");
 const EX=["Firewall'da Any-Any ne demek?","IPS ve IDS arasındaki fark nedir?","Personel listesini hangi kontrollerde kullanabilirim?","MFA nasıl kontrol edilir?","Bir firewall kuralında nelere bakmalıyım?","Denetim toplantısında ne sormalıyım?"];
 function md(t){
-  const L=escH(t).split("\n");let h="",list=null,para=[];
-  const inl=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  const Ls=escH(t).split("\n");let h="",list=null,para=[];
+  const inl=s=>s.replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
   const fp=()=>{if(para.length){h+="<p>"+inl(para.join("<br>"))+"</p>";para=[]}};const fl=()=>{if(list){h+=`</${list}>`;list=null}};
-  for(const raw of L){const l=raw.trim();let m;
+  for(const raw of Ls){const l=raw.trim();let m;
     if(!l){fp();fl();continue}
-    if((m=l.match(/^#{1,4}\s+(.*)$/))){fp();fl();h+="<h4>"+inl(m[1])+"</h4>";continue}
     if((m=l.match(/^[-*•]\s+(.*)$/))){fp();if(list!=="ul"){fl();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>";continue}
     if((m=l.match(/^\d+[.)]\s+(.*)$/))){fp();if(list!=="ol"){fl();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>";continue}
     fl();para.push(l)}
-  fp();fl();return h;
+  fp();fl();return h.replace(/<b>(Uygulamaya göre|Genel bilgi)<\/b>/g,'<span class="da-src">$1</span>');
 }
 function bubble(role,text){const d=document.createElement("div");d.className="da-m "+(role==="user"?"da-u":"da-a");
-  if(role==="user")d.textContent=text;else setA(d,text);B.append(d);B.scrollTop=B.scrollHeight;return d}
-function setA(d,text,final){d.innerHTML=md(text);if(final!==false){const b=document.createElement("button");b.type="button";b.className="da-cp";b.textContent="Kopyala";b.onclick=()=>{try{navigator.clipboard.writeText(text).then(()=>{b.textContent="Kopyalandı";setTimeout(()=>b.textContent="Kopyala",1400)},()=>{b.textContent="Kopyalanamadı"})}catch(e){b.textContent="Kopyalanamadı"}};d.append(b)}}
-function sys(text,err){const d=document.createElement("div");d.className="da-sys"+(err?" da-err":"");d.textContent=text;B.append(d);B.scrollTop=B.scrollHeight;return d}
-let noticeEl=null;
-function renderNotice(){
-  if(noticeEl){noticeEl.remove();noticeEl=null}
-  const off=mode!=="claude"&&mode!=="http";
-  IN.disabled=off;SEND.disabled=off||busy;B.querySelectorAll(".da-chips button").forEach(b=>b.disabled=off);
-  if(mode==="bekliyor"){noticeEl=sys("Asistan bağlantısı kontrol ediliyor…");B.prepend(noticeEl)}
-  else if(mode==="yok"){noticeEl=sys("Asistan bağlantısı henüz kurulmadı. Bu sayfa Claude içinde açıldığında asistan Claude'a bağlanır. Bu sitede asistan için backend henüz yapılandırılmamış (API anahtarı tanımlı değil). Bağlantı olmadan cevap üretilmez.",true);B.prepend(noticeEl)}
-}
+  if(role==="user")d.textContent=text;else setA(d,text);B.append(d);return d}
+function setA(d,text){d.innerHTML=md(text);const b=document.createElement("button");b.type="button";b.className="da-cp";b.textContent="Kopyala";b.onclick=()=>{const plain=text.replace(/\[([^\]]+)\]\(#[a-z0-9-]+\)/g,"$1").replace(/\*\*/g,"");try{navigator.clipboard.writeText(plain).then(()=>{b.textContent="Kopyalandı";setTimeout(()=>b.textContent="Kopyala",1400)},()=>{b.textContent="Kopyalanamadı"})}catch(e){b.textContent="Kopyalanamadı"}};d.append(b)}
+B.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='#']");if(a&&matchMedia("(max-width:600px)").matches)setTimeout(close,50)});
 function welcome(){
   B.textContent="";
   const w=document.createElement("div");w.className="da-w";
@@ -15757,46 +15979,24 @@ function welcome(){
   for(const q of EX){const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>ask(q);c.append(b)}
   w.append(p,c);B.append(w);
   for(const m of hist)bubble(m.role,m.content);
-  renderNotice();
+  B.scrollTop=B.scrollHeight;
 }
-function open(){P.hidden=false;FAB.setAttribute("aria-expanded","true");updCtx();if(!B.childElementCount)welcome();setTimeout(()=>IN.focus(),30);if(mode==="bekliyor"&&!connecting){connecting=true;connect()}}
+function open(){P.hidden=false;FAB.setAttribute("aria-expanded","true");updCtx();if(!B.childElementCount)welcome();setTimeout(()=>IN.focus(),30)}
 function close(){P.hidden=true;FAB.setAttribute("aria-expanded","false");FAB.focus()}
-let connecting=false;
 FAB.onclick=open;$d("da-x").onclick=close;
 P.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-$d("da-clr").onclick=()=>{if(ctl)ctl.abort();hist=[];save();welcome()};
+$d("da-clr").onclick=()=>{hist=[];lastT=null;save();welcome()};
 IN.addEventListener("input",()=>{IN.style.height="auto";IN.style.height=Math.min(IN.scrollHeight,120)+"px"});
 IN.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$d("da-f").requestSubmit()}});
-
-/* ---------- Soru gönderme ---------- */
-let busy=false,ctl=null;
-const ERR={not_granted:"Asistanın Claude'u kullanmasına izin verilmedi. İzin vermeden asistan cevap üretemez.",sampling_disabled:"Bu hesap veya kurum için Claude kullanımı kapalı; asistan çalışamıyor.",not_declared:"Asistan bağlantısı bu sayfada etkin değil.",capability_disabled:"Asistan bu görünümde kullanılamıyor.",capability_removed:"Asistan bu uygulama sürümünde kullanılamıyor.",rate_limited:"Kısa sürede çok fazla soru gönderildi veya kullanım sınırına ulaşıldı. Biraz sonra tekrar dene.",session_expired:"Oturumun sona ermiş. Yeniden giriş yapıp tekrar dene.",refused:"Bu soru cevaplanamadı. Soruyu farklı ifade etmeyi dene.",empty_completion:"Boş cevap geldi. Soruyu biraz daha açık yazmayı dene.",prompt_too_large:"Soru veya sohbet çok uzun. Sohbeti temizleyip tekrar dene.",upstream_error:"Asistan servisine ulaşılamadı. Bağlantını kontrol edip tekrar dene."};
-const PERM=new Set(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"]);
-function setBusy(b){busy=b;SEND.textContent=b?"Durdur":"Gönder";SEND.classList.toggle("da-stop",b);SEND.disabled=false;IN.disabled=b||(mode!=="claude"&&mode!=="http")}
-$d("da-f").addEventListener("submit",e=>{e.preventDefault();if(busy){if(ctl)ctl.abort();return}const q=IN.value.trim();if(q)ask(q)});
-async function ask(q){
-  if(busy)return;if(mode==="bekliyor"){sys("Bağlantı hâlâ kontrol ediliyor; birkaç saniye sonra tekrar dene.");return}
-  if(mode!=="claude"&&mode!=="http"){renderNotice();return}
-  IN.value="";IN.style.height="auto";
-  bubble("user",q);
-  let prior=hist.slice(-10);if(prior.length&&prior[0].role==="assistant")prior=prior.slice(1);hist.push({role:"user",content:q});save();
-  const ctxTxt=buildContext();
-  const last=`[Sayfa bağlamı – uygulama verisi]\n${ctxTxt}\n\n[Kullanıcının sorusu]\n${q}`;
-  const msgs=[{role:"user",content:RULES+(mode==="claude"&&canTools?"\n\nUygulama verisinde arama yapmak için araçların var; numara veya hüküm gerektiğinde onları kullan.":"\n\nAraç erişimin yok; yalnızca verilen bağlamı ve genel bilgini kullan, bağlamda olmayan numaraları verme.")},...prior,{role:"user",content:last}];
-  const d=document.createElement("div");d.className="da-m da-a";d.innerHTML="<p>Düşünüyor…</p>";B.append(d);B.scrollTop=B.scrollHeight;
-  setBusy(true);ctl=new AbortController();
-  try{
-    let text;
-    if(mode==="claude"){const opt={signal:ctl.signal,onText:({text})=>{setA(d,text,false);B.scrollTop=B.scrollHeight}};if(canTools)opt.tools=TOOLS;else opt.cache=false;
-      const r=await sample(msgs,opt);text=r.text;if(r.truncated)text+="\n\n(Cevap uzunluk sınırı nedeniyle kesildi; daha dar bir soru sorabilirsin.)"}
-    else text=await askHttp([...prior,{role:"user",content:last}],ctl.signal,t=>{setA(d,t,false);B.scrollTop=B.scrollHeight});
-    setA(d,text);hist.push({role:"assistant",content:text});save();
-  }catch(e){
-    const code=e&&e.code||(e&&e.name==="AbortError"?"cancelled":"upstream_error");
-    if(code==="cancelled"){if(e.text){setA(d,e.text+"\n\n(Durduruldu)");hist.push({role:"assistant",content:e.text})}else d.remove();save()}
-    else{if(e&&e.text&&code!=="refused")setA(d,e.text+"\n\n(Cevap yarıda kesildi)");else d.remove();sys(ERR[code]||ERR.upstream_error,true);if(PERM.has(code)){mode="yok-izin";IN.disabled=true;SEND.disabled=true}}
-  }finally{ctl=null;setBusy(false);if(mode==="yok-izin"){IN.disabled=true;SEND.disabled=true}B.scrollTop=B.scrollHeight}
+$d("da-f").addEventListener("submit",e=>{e.preventDefault();const q=IN.value.trim();if(q)ask(q)});
+function ask(q){
+  q=String(q).slice(0,500);IN.value="";IN.style.height="auto";
+  const u=bubble("user",q);hist.push({role:"user",content:q});
+  let a;try{a=answer(q)}catch(err){a="Bu soruyu işlerken bir hata oluştu. Soruyu farklı ifade etmeyi veya sohbeti temizlemeyi dene."}
+  const d=bubble("assistant",a);hist.push({role:"assistant",content:a});save();
+  B.scrollTop=Math.max(0,u.offsetTop-8);
 }
+window.__daAnswer=answer; // test için
 updCtx();
 }
 </script>

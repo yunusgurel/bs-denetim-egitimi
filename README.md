@@ -1,40 +1,33 @@
 # BS Denetimi Eğitimi
 
-BDDK ve SPK bilgi sistemleri denetimi için eğitim sitesi: fıkra bazında açıklamalar, kanıt bazında değerlendirmeler (Yeterli / Ek Bilgi Gerekli / Yetersiz), İlişkili Kontroller ve Denetçi Asistanı (yapay zekâ sohbet).
+BDDK ve SPK bilgi sistemleri denetimi için eğitim sitesi. İçerik:
 
-## Yapı
+- fıkra bazında açıklamalar,
+- kanıt bazında değerlendirmeler (Yeterli / Ek Bilgi Gerekli / Yetersiz),
+- İlişkili Kontroller,
+- ücretsiz çalışan Denetçi Asistanı.
 
-| Dosya | Görevi |
-|---|---|
-| `index.html` | Sitenin tamamı (tek dosya) |
-| `api/denetci-asistani.js` | Denetçi Asistanı için sunucu fonksiyonu (Vercel). API anahtarı yalnızca burada, ortam değişkeninde kullanılır. |
+Sitenin tamamı tek dosyadır: `index.html`. Sunucu, veritabanı veya API anahtarı gerekmez.
 
-## Yayımlama
+## Denetçi Asistanı
 
-### 1. Vercel (site + Denetçi Asistanı birlikte)
+Asistan sağ alt köşede açılan sohbet penceresidir. Harici ya da ücretli bir yapay zekâ servisi kullanmaz; tamamen tarayıcıda, kural tabanlı bir soru-cevap mekanizmasıyla çalışır.
 
-1. https://vercel.com adresinde GitHub hesabınızla giriş yapın.
-2. **Add New → Project** ile bu depoyu seçin ve **Deploy** deyin (ayar gerekmez).
-3. **Project → Settings → Environment Variables** bölümüne ekleyin:
-   - `ANTHROPIC_API_KEY` = Anthropic Console'dan aldığınız anahtar (https://console.anthropic.com)
-4. **Deployments → Redeploy** ile yeniden yayımlayın.
+Cevaplarını şu kaynaklardan üretir:
 
-Site `https://<proje-adı>.vercel.app` adresinde açılır ve asistan otomatik olarak etkinleşir.
+- **Sitedeki BDDK ve SPK verileri:** fıkra açıklamaları, terim açıklamaları, "nasıl kontrol edilir" adımları, toplantı soruları, kanıt değerlendirme metinleri ve İlişkili Kontroller.
+- **Yerleşik genel terim sözlüğü:** firewall, VPN, IPS/IDS, VLAN, NAT, MFA gibi kavramların kısa tanımları ve sık karıştırılan kavramların karşılaştırmaları.
 
-### 2. GitHub Pages (isteğe bağlı ikinci adres)
+Nasıl çalışır:
 
-**Settings → Pages → Branch: main / root** seçin. Site `https://yunusgurel.github.io/<depo-adı>/` adresinde açılır.
-Asistanın burada da çalışması için `index.html` içindeki şu satıra Vercel adresini yazın:
+- Bulunduğun sayfayı ve açtığın kanıtı dikkate alır.
+- Cevaplarda uygulamadan gelen bilgiyi "Uygulamaya göre", genel bilgiyi "Genel bilgi" etiketiyle ayırır.
+- Bilgi bulamazsa tahmin yürütmez, bulamadığını açıkça söyler.
 
-```html
-<meta name="bsd-assistant-endpoint" content="https://<proje-adı>.vercel.app/api/denetci-asistani">
-```
+## Yayımlama (GitHub Pages)
 
-## Güvenlik notları
+1. Depoda **Settings → Pages** bölümüne gidin.
+2. **Source: Deploy from a branch** seçin, Branch olarak **main / (root)** seçip **Save** deyin.
+3. 1–2 dakika sonra site `https://yunusgurel.github.io/bs-denetim-egitimi/` adresinde açılır.
 
-- API anahtarı sayfaya veya depoya **asla** yazılmaz; yalnızca Vercel ortam değişkeninde durur.
-- Fonksiyon IP başına dakikada 30 istekle sınırlıdır ve yalnızca `ALLOWED_ORIGINS` (varsayılan `https://yunusgurel.github.io`) ile aynı siteden gelen tarayıcı isteklerine CORS izni verir.
-- Anthropic Console'da aylık harcama limiti tanımlamanız önerilir; site herkese açıksa her soru sizin hesabınızdan ücretlendirilir.
-- Backend yapılandırılmamışsa asistan "bağlantı kurulmadı" der; sahte cevap üretmez.
-
-İsteğe bağlı ortam değişkenleri: `ANTHROPIC_MODEL` (varsayılan `claude-sonnet-5-5`), `ALLOWED_ORIGINS` (virgülle ayrılmış).
+Vercel gibi statik site barındıran başka bir servis de ek ayar gerektirmeden kullanılabilir.
