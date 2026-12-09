@@ -13,15 +13,24 @@ Sitenin tamamı tek dosyadır: `index.html`. Sunucu, veritabanı veya API anahta
 
 Asistan sağ alt köşede açılan sohbet penceresidir. Harici ya da ücretli bir yapay zekâ servisi kullanmaz; tamamen tarayıcıda, kural tabanlı bir soru-cevap mekanizmasıyla çalışır.
 
-Cevaplarını şu kaynaklardan üretir:
+Pencerenin başındaki hızlı işlem düğmeleri:
 
-- **Sitedeki BDDK ve SPK verileri:** fıkra açıklamaları, terim açıklamaları, "nasıl kontrol edilir" adımları, toplantı soruları, kanıt değerlendirme metinleri ve İlişkili Kontroller.
-- **Yerleşik genel terim sözlüğü:** firewall, VPN, IPS/IDS, VLAN, NAT, MFA gibi kavramların kısa tanımları ve sık karıştırılan kavramların karşılaştırmaları.
+- **Teknik Terim Açıkla:** Firewall, VPN, IPS, IDS, VLAN, NAT, MFA, SIEM gibi kavramları kısa ve anlaşılır biçimde açıklar.
+- **Nasıl Denetlerim?:** Seçili fıkra veya konu için denetim adımlarını, beklenen değerleri, bakılacak ekranları ve FortiGate / Palo Alto menü yollarını gösterir.
+- **Hangi Kanıtı İstemeliyim?:** Konuya göre kontrol listesinde talep edilen kanıtları kurum, madde ve kanıt numarasıyla listeler.
+- **Toplantıda Ne Sormalıyım?:** İlgili fıkra için karşı tarafa sorulabilecek soruları getirir.
+- **Denetim Açıklaması Hazırla:** Yazılan gözlemi denetim diline çevirir, seviyeyi (Yeterli / Ek Bilgi Gerekli / Yetersiz) önerir ve varsa uygulamadaki örnek metni gösterir.
+- **İlgili Maddeyi Bul:** Anahtar kelimelerle BDDK ve SPK'daki ilgili madde ve fıkraları ayrı ayrı bulur.
 
-Nasıl çalışır:
+Serbest metinle de soru sorulabilir. Bir kanıtın başka hangi kontrollerde kullanılabileceği İlişkili Kontroller verisinden bulunur.
 
-- Bulunduğun sayfayı ve açtığın kanıtı dikkate alır.
-- Cevaplarda uygulamadan gelen bilgiyi "Uygulamaya göre", genel bilgiyi "Genel bilgi" etiketiyle ayırır.
+Cevaplar yalnızca sitedeki BDDK/SPK verilerinden (fıkra açıklamaları, terimler, denetim adımları, toplantı soruları, değerlendirme metinleri, İlişkili Kontroller) ve yerleşik bir terim sözlüğünden üretilir. Arama anahtar kelime ve eş anlamlı eşleştirmesiyle yapılır; ör. "güvenlik duvarı" ile "firewall", "şifre" ile "parola" aynı konuya bağlanır.
+
+Asistan nasıl davranır:
+
+- Bulunduğun sayfayı, kurumu ve açtığın kanıtı dikkate alır; sonuçları önce bulunduğun kurumun kontrol listesinden verir.
+- BDDK ve SPK sonuçlarını ayrı gösterir.
+- Uygulamadan gelen bilgiyi "Uygulamaya göre", genel teknik bilgiyi "Genel bilgi" etiketiyle ayırır.
 - Bilgi bulamazsa tahmin yürütmez, bulamadığını açıkça söyler.
 
 ## Yayımlama (GitHub Pages)
