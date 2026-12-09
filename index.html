@@ -15417,11 +15417,11 @@ function ilkInput(ev){if(ev.target.id!=="ilkq")return;const q=ev.target.value.tr
 
 function side(){
   if(reg==="ILK"){$("side").innerHTML=ilkSide(ql());$("side").querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.id===cur));document.querySelectorAll(".rg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.r===reg));return}
-  const q=ql();let h=`<a href="#${reg.toLowerCase()}-giris" data-id="${reg.toLowerCase()}-giris">Giriş ve ilerleme</a>`;
+  const q=ql();let h=`<a href="#${reg.toLowerCase()}-giris" data-id="${reg.toLowerCase()}-giris">Giriş</a>`;
   for(const g of groups(reg)){
     const ks=g.ks.filter(k=>hit(reg,k,q));if(!ks.length)continue;
     const d=g.ks.filter(k=>F[reg][k]).length,open=q||g.m===curM;
-    h+=`<details${open?" open":""}><summary><span>${esc(g.t.replace(/^MADDE (\d+)\s*[–-]\s*/,"$1 · ").replace(/^MADDE (\d+) /,"$1 · "))}</span><small>${d}/${g.ks.length}</small></summary>${ks.map(k=>`<a href="#${slug(reg,k)}" data-id="${slug(reg,k)}" class="${F[reg][k]?"":"p"}"><b>${esc(short(reg,k))}</b>${esc(title(reg,k)||(FW[reg][k]?FW[reg][k].k:"İçerik hazırlanıyor"))}${F[reg][k]?"<i>●</i>":""}</a>`).join("")}</details>`;
+    h+=`<details${open?" open":""}><summary><span>${esc(g.t.replace(/^MADDE (\d+)\s*[–-]\s*/,"$1 · ").replace(/^MADDE (\d+) /,"$1 · "))}</span></summary>${ks.map(k=>`<a href="#${slug(reg,k)}" data-id="${slug(reg,k)}" class="${F[reg][k]?"":"p"}"><b>${esc(short(reg,k))}</b>${esc(title(reg,k)||(FW[reg][k]?FW[reg][k].k:"İçerik hazırlanıyor"))}</a>`).join("")}</details>`;
   }
   if(q){const o=reg==="BDDK"?"SPK":"BDDK",n=keys(o).filter(k=>hit(o,k,q)).length;h+=`<div class="none" style="margin-top:10px">${n?o+" bölümünde "+n+" sonuç var.":""}</div>`}
   $("side").innerHTML=h;
@@ -15434,8 +15434,6 @@ function intro(r){
   const note=r==="SPK"?`<div class="note"><b>Mevzuat:</b> Bu bölüm 13.03.2025 tarihli VII-128.10 sayılı tebliğe ve bu tebliğe göre hazırlanmış kontrol listesine dayanır. Kanıt numaraları ÇK (çalışma kağıdı) numaralarıdır. Bazı kuruluşlar Tebliğ Md.30 uyarınca belirli fıkralardan muaftır; ilgili fıkra sayfalarında belirtilir.</div>`:"";
   return `<p class="crumb">${esc(I.name)}</p><h1>${esc(I.name)} bilgi sistemleri denetimi</h1>
   <p class="lead">${esc(I.doc)} kapsamındaki tüm kontroller. Soldan bir madde açıp fıkra seç.</p>${note}
-  <p><b>${d} / ${n}</b> fıkranın eğitim içeriği hazır. Toplam ${kn} kanıt.</p><div class="prog"><b style="width:${Math.round(d/n*100)}%"></b></div>
-  <p class="crumb">İçeriği hazır olan fıkralar menüde ● ile işaretli. Diğerlerinde şimdilik mevzuat hükmü ve kanıt listesi görünür.</p>
   <h2>Her fıkra sayfasında</h2>
   <ol type="A"><li>Bu kontrol ne istiyor?</li><li>Bilinmesi gereken kavramlar</li><li>Denetçi nasıl kontrol yapmalı?</li><li>Ekran görüntüsünde hangi alanlara bakmalı? (İncelenecek alan · Ekranda ne görmeliyiz? · Toplantıda ne sormalıyız?)</li><li>Hangi değerleri ve yapılandırmaları beklemeli?</li><li>Değerlendirme: her kanıt için Yeterli, Ek Bilgi Gerekli, Yetersiz ve "Karşı taraftan ne istenmeli?"</li></ol>
   <h2>Değerlendirme seviyeleri</h2>
@@ -15443,7 +15441,7 @@ function intro(r){
   <div class="ev s"><h3>Ek Bilgi Gerekli</h3><p>Açıklama, ek kanıt veya iş gerekçesi gerektiren durumlar mevcut.</p></div>
   <div class="ev n"><h3>Yetersiz</h3><p>Gerekli kontrolün bulunmadığı veya yeterince uygulanmadığı kanıtlanmış.</p></div>
   <div class="note"><b>Önemli:</b> Her eksiklik otomatik olarak mevzuata aykırılık değildir. Fıkranın tam olarak ne istediğine, kontrolün kapsamına ve telafi edici kontrollere birlikte bak. Emin değilsen önce "ek bilgi gerekli" de ve kurumdan açıklama iste.</div>
-  <h2>Maddeler</h2><ul class="mlist">${groups(r).map(g=>`<li><a href="#${slug(r,g.ks[0])}">${esc(g.t)}</a> <small>${g.ks.filter(k=>F[r][k]).length}/${g.ks.length}</small></li>`).join("")}</ul>`;
+  <h2>Maddeler</h2><ul class="mlist">${groups(r).map(g=>`<li><a href="#${slug(r,g.ks[0])}">${esc(g.t)}</a></li>`).join("")}</ul>`;
 }
 
 const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -15489,7 +15487,6 @@ function page(r,k){
   ${r==="SPK"&&typeof MUAF_SPK!=="undefined"&&MUAF_SPK[k]?`<div class="note"><b>Muafiyet (Tebliğ Md.30):</b> ${MUAF_SPK[k].map(esc).join(" ")}</div>`:""}${dup?`<p class="crumb">Not: Bu fıkrada aynı kanıt numarası iki farklı kanıt için kullanılmıştır; numaralar değiştirilmeden ayrı ayrı değerlendirilir.</p>`:""}`;
   if(c)h+=body(c,s.kanit,EV[r],q);
   else{
-    h+=`<div class="pend"><b>Bu fıkranın eğitim içeriği hazırlanıyor.</b> Şimdilik mevzuat hükmünü ve talep edilecek kanıtları yukarıda görebilirsin.</div>`;
     if(fw){h+=`<h2><small>Ağ güvenliği modülünden</small>Firewall açısından</h2><p>Bu fıkranın firewall denetimiyle ilgili kısmı ağ güvenliği modülünde hazırlandı. Aşağıdaki değerlendirmeler yalnızca firewall bakış açısını kapsar.</p>`+body(fw,s.kanit,EVFW[r],q).replace(/<h2><small>([A-F])<\/small>/g,'<h2><small>Firewall · $1</small>')}
   }
   const ks=keys(r),i=ks.indexOf(k),p=ks[i-1],n=ks[i+1];
