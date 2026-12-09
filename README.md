@@ -22,6 +22,19 @@ Pencerenin başındaki hızlı işlem düğmeleri:
 - **Denetim Açıklaması Hazırla:** Yazılan gözlemi denetim diline çevirir, seviyeyi (Yeterli / Ek Bilgi Gerekli / Yetersiz) önerir ve varsa uygulamadaki örnek metni gösterir.
 - **İlgili Maddeyi Bul:** Anahtar kelimelerle BDDK ve SPK'daki ilgili madde ve fıkraları ayrı ayrı bulur.
 
+**Numara ile detaylı denetim rehberi:** Sohbete yalnızca bir kanıt numarası yazılırsa (ör. `90`, `ÇK 90`, `Kanıt 90`, `90 numaralı kanıt`) asistan bulunulan kurumun kontrol listesinde o kaydı bulur. Kurumu ayrıca sormaz. Rehber şu bölümlerden oluşur:
+
+- A. Kontrolün amacı
+- B. Denetçi ne yapmalı?
+- C. Ekranda neleri görmeliyiz?
+- D. Hangi durumda yeterli deriz?
+- E. Hangi durumda ek kanıt istemeliyiz?
+- F. Denetçiye öneriler
+- İlişkili ÇK ve kanıt numaraları
+- G. Örnek çalışma kâğıdı açıklaması
+
+Aynı numara birden fazla fıkrada geçiyorsa kayıtlar ayrı gösterilir ve seçim istenir. Numara bulunamazsa bu açıkça belirtilir; diğer kurumun kaydı gösterilmez.
+
 Serbest metinle de soru sorulabilir. Bir kanıtın başka hangi kontrollerde kullanılabileceği İlişkili Kontroller verisinden bulunur.
 
 Cevaplar yalnızca sitedeki BDDK/SPK verilerinden (fıkra açıklamaları, terimler, denetim adımları, toplantı soruları, değerlendirme metinleri, İlişkili Kontroller) ve yerleşik bir terim sözlüğünden üretilir. Arama anahtar kelime ve eş anlamlı eşleştirmesiyle yapılır; ör. "güvenlik duvarı" ile "firewall", "şifre" ile "parola" aynı konuya bağlanır.
