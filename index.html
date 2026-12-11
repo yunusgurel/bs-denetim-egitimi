@@ -16590,5 +16590,558 @@ updCtx();
 }
 </script>
 
+<style>
+/* ===== Denetim Simülatörü (ayrı modül; mevcut stilleri değiştirmez) ===== */
+#sim-tab .simS{display:none}
+@media(max-width:599px){.rg{flex-wrap:wrap}#sim-tab .simL{display:none}#sim-tab .simS{display:inline}}
+.sm{max-width:960px;margin:0 auto;padding:26px clamp(16px,4vw,48px) 70px}
+.sm h1{font-size:clamp(28px,4.4vw,38px);margin:0 0 10px;font-weight:700}
+.sm h2{font-size:22px;margin:28px 0 10px;font-weight:700}
+.sm p{margin:0 0 12px;max-width:72ch}
+.sm .crumb{font-size:14px;color:var(--mut);margin:0 0 6px}
+.sm-lead{font-size:18px;margin:0 0 16px}
+.sm-note{background:var(--box);border-left:5px solid var(--mut);padding:12px 16px;margin:12px 0 16px;font-size:15.5px}
+.sm-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0 18px}
+.sm-seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.sm-seg button{border:0;background:none;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;color:var(--mut)}
+.sm-seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.sm-lbl{font-size:14px;font-weight:600;color:var(--mut)}
+.sm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sm-card{border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.sm-card h3{margin:0;font-size:19px}
+.sm-card p{margin:0;font-size:15.5px}
+.sm-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.sm-tag{border-radius:999px;padding:1px 9px;font-weight:600;background:var(--box);color:var(--mut)}
+.sm-tag.l1{background:var(--ok);color:var(--okb)}.sm-tag.l2{background:var(--q);color:var(--qb)}.sm-tag.l3{background:var(--no);color:var(--nob)}
+.sm-tag.done{background:var(--accs);color:var(--acc)}
+.sm-card .sm-go{margin-top:auto}
+.sm-btn{border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;padding:9px 16px;min-height:42px;cursor:pointer}
+.sm-btn[disabled]{opacity:.45;cursor:not-allowed}
+.sm-btn2{border:1px solid var(--rule);border-radius:8px;background:none;font-weight:600;padding:9px 14px;min-height:42px;cursor:pointer;color:var(--ink)}
+.sm-soon{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+.sm-soon li{border:1px dashed var(--rule);border-radius:8px;padding:6px 10px;font-size:14.5px;color:var(--mut)}
+.sm-prog{margin:4px 0 18px}
+.sm-prog .tr{height:8px;background:var(--box);border-radius:99px;overflow:hidden}
+.sm-prog .tr b{display:block;height:100%;background:var(--acc)}
+.sm-stg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding:0;list-style:none;font-size:12.5px}
+.sm-stg li{padding:2px 8px;border-radius:99px;background:var(--box);color:var(--mut)}
+.sm-stg li.on{background:var(--acc);color:#fff}.sm-stg li.ok{background:var(--accs);color:var(--acc)}
+.sm-step{border:1px solid var(--rule);border-radius:12px;padding:18px clamp(14px,3vw,24px);margin:0 0 16px}
+.sm-step h2{margin:0 0 10px;font-size:22px}
+.sm-dlg{margin:10px 0 14px;display:flex;flex-direction:column;gap:8px}
+.sm-dlg div{border-radius:10px;padding:10px 14px;max-width:85%}
+.sm-dlg .me{align-self:flex-end;background:var(--accs)}
+.sm-dlg .th{align-self:flex-start;background:var(--box)}
+.sm-dlg b{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+.sm-ev{border:1px solid var(--rule);border-radius:10px;margin:12px 0 14px;overflow:hidden}
+.sm-ev h4{margin:0;padding:9px 12px;background:var(--box);font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
+.sm-ev h4 small{font-weight:600;color:var(--qb);font-size:12.5px}
+.sm-ev .scr{overflow-x:auto}
+.sm-ev table{margin:0;font-size:14.5px;border:0}
+.sm-ev th,.sm-ev td{white-space:nowrap}
+.sm-ev p{margin:8px 12px;font-size:14.5px}
+.sm-refs{margin:10px 0 12px;font-size:14.5px}
+.sm-refs b{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.sm-refs a{display:inline-block;margin:2px 6px 2px 0;padding:2px 9px;border:1px solid var(--rule);border-radius:99px;color:var(--acc);text-decoration:none}
+.sm-refs a:hover{background:var(--accs)}
+.sm-hint{background:var(--accs);border-left:5px solid var(--acc);padding:10px 14px;margin:10px 0 14px;font-size:15.5px}
+.sm-q{font-weight:700;font-size:18px;margin:14px 0 8px}
+.sm-opts{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.sm-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.45}
+.sm-opt input{margin-top:4px;flex:0 0 auto;width:18px;height:18px;accent-color:var(--acc)}
+.sm-opt b{flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mut);margin-top:1px}
+.sm-opt:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.sm-opt.lock{cursor:default}
+.sm-opt.lock.right{border-color:var(--okb);background:var(--ok)}
+.sm-opt.lock.wrong{border-color:var(--nob);background:var(--no)}
+.sm-opt.lock.miss{border-style:dashed;border-color:var(--okb)}
+.sm-opt i{font-style:normal;font-weight:700;margin-left:auto;padding-left:8px;white-space:nowrap;font-size:14px}
+.sm-fb{border-radius:10px;padding:12px 16px;margin:4px 0 14px;border-left:6px solid}
+.sm-fb.g{background:var(--ok);border-color:var(--okb)}.sm-fb.y{background:var(--q);border-color:var(--qb)}.sm-fb.r{background:var(--no);border-color:var(--nob)}.sm-fb.n{background:var(--box);border-color:var(--mut)}
+.sm-fb h4{margin:0 0 6px;font-size:16px}
+.sm-fb p{margin:0 0 6px}
+.sm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sm-nav .sp{flex:1}
+.sm-score{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 18px}
+.sm-score div{border:1px solid var(--rule);border-radius:10px;padding:12px 18px;min-width:150px}
+.sm-score b{display:block;font-size:28px;line-height:1.1}
+.sm-score span{font-size:14px;color:var(--mut)}
+.sm-res{display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
+.sm-res details{border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.sm-res summary{cursor:pointer;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.sm-res summary small{font-weight:600;font-size:13px}
+.sm-res .pg{color:var(--okb)}.sm-res .py{color:var(--qb)}.sm-res .pr{color:var(--nob)}
+.sm-res p{margin:8px 0 0;font-size:15.5px}
+.sm-kl{margin:6px 0 0;padding-left:20px;font-size:15px}
+.sm-kl li{margin:4px 0}
+@media(max-width:599px){.sm-dlg div{max-width:100%}.sm-opt{padding:10px}.sm-nav .sm-btn,.sm-nav .sm-btn2{flex:1 1 auto}}
+</style>
+
+<script>
+(()=>{
+/* ================= DENETİM SİMÜLATÖRÜ — SENARYO VERİSİ =================
+   Yeni senaryo eklemek için SIM_SCEN dizisine aynı biçimde bir nesne ekleyin.
+   Alanlar:
+     id, ad, seviye ("Başlangıç" | "Orta" | "İleri"), konu, ozet, sure (dk)
+     ref   : [[kurum, fıkra, [kanıt no...]], ...]  → gerçek kontrol listesi bağlantıları.
+             Sayfa açılırken veriyle doğrulanır; listede olmayan numara gösterilmez.
+     adimlar: aşamalar (sırayla oynanır; "dal" ile seçime göre başka adıma gidilir)
+       id, asama (1–8), baslik, anlatim, diyalog [[konuşan, metin]...],
+       kanit {baslik, kolonlar, satirlar, not} (eğitim amaçlı kurgusal örnek),
+       ref [[kurum, fıkra, [kanıt no]]], rehber (yalnız Rehberli modda),
+       soru, tip ("tek" | "coklu"), secenekler [{id, t, p (tek: 0–2 puan) | dogru (coklu)}],
+       aciklama (doğru yaklaşım ve gerekçe), dal {secenekId: adımId} (isteğe bağlı), sonraki (isteğe bağlı)
+   Aşamalar: 1 Denetim amacı · 2 Hazırlık · 3 Toplantı · 4 Kanıt talebi · 5 Kanıt inceleme
+             6 Ek sorgulama · 7 Değerlendirme · 8 Raporlama
+   Anlatımdaki **kalın** ve satır sonları biçimlendirilir. */
+const SIM_ASAMA=["Denetim amacı","Denetim hazırlığı","Toplantı","Kanıt talebi","Kanıt inceleme","Ek sorgulama","Değerlendirme","Raporlama"];
+const SIM_YAKINDA=["SIEM ve log yönetimi","Veritabanı güvenliği","Değişiklik yönetimi","Yedekleme ve felaket kurtarma","İş sürekliliği","Personel erişimlerinin yönetimi","Üçüncü taraf hizmet sağlayıcılar"];
+const SIM_SCEN=[
+/* ------------------------------------------------------------------ */
+{id:"vpn-mfa",ad:"VPN ve MFA denetimi",seviye:"Başlangıç",konu:"Uzaktan erişim",sure:15,
+ ozet:"Kurumun uzaktan erişim (VPN) yetkilerini, çok faktörlü kimlik doğrulamasını ve bağlantı kayıtlarını denetliyorsun.",
+ ref:[["BDDK","Md.14.7",["209","210","211","212","213","214","215"]],["SPK","Md.13.7",["ÇK.203","ÇK.204","ÇK.205","ÇK.206","ÇK.207","ÇK.208"]],["SPK","Md.13.8",["ÇK.211"]]],
+ adimlar:[
+ {id:"v1",asama:1,baslik:"Bu kontrol neyi amaçlıyor?",
+  anlatim:"Kurum çalışanları ve bazı tedarikçiler kurum ağına uzaktan VPN ile bağlanıyor. Uzaktan erişim, kurum ağına dışarıdan açılan en kritik kapılardan biridir.\nDenetime başlamadan önce kontrolün amacını netleştirmen gerekiyor.",
+  ref:[["BDDK","Md.14.7",[]],["SPK","Md.13.7",[]]],
+  rehber:"Kontrol listesindeki kanıtlara bak: politika, yetki listesi, onay kayıtları, kimlik doğrulama yöntemi ve dönem içi loglar isteniyor. Amaç bunların hepsini kapsar.",
+  soru:"Bu denetimin temel amacı nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Uzaktan erişimin yalnızca yetkili kişilere, onaylı olarak, güçlü kimlik doğrulamayla verildiğini ve kayıt altında olduğunu doğrulamak.",p:2},
+   {id:"B",t:"VPN ürününün bağlantı hızını ve performansını ölçmek.",p:0},
+   {id:"C",t:"Çalışanların uzaktan çalışma memnuniyetini değerlendirmek.",p:0}],
+  aciklama:"Uzaktan erişim denetiminin amacı erişimin **kime**, **hangi onayla**, **hangi kimlik doğrulamayla** ve **hangi kısıtlarla** verildiğini ve bağlantıların **kayıt altında** olduğunu doğrulamaktır. Performans ve memnuniyet bu kontrolün konusu değildir."},
+ {id:"v2",asama:2,baslik:"Toplantı öncesi hazırlık",
+  anlatim:"Toplantı yarın. Kurumla görüşmeden önce hangi bilgileri gözden geçirmen işine yarar?",
+  rehber:"Hazırlıkta amaç, toplantıda doğru soruları sorabilmek ve kurumun anlatacaklarını karşılaştırabileceğin bir zemin oluşturmaktır.",
+  soru:"Toplantı öncesinde neleri incelersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Önceki denetimde uzaktan erişimle ilgili bulgular ve kapanış durumları",dogru:true},
+   {id:"B",t:"İlgili kontrol listesi maddesi ve talep edilen kanıtlar",dogru:true},
+   {id:"C",t:"Ağ topolojisinde VPN ağ geçidinin yeri (varsa önceden alınmış topoloji)",dogru:true},
+   {id:"D",t:"Kurumun daha önce paylaştığı uzaktan erişim politikası",dogru:true},
+   {id:"E",t:"VPN ürünü için alınan fiyat teklifleri",dogru:false},
+   {id:"F",t:"Çalışanların sosyal medya hesapları",dogru:false}],
+  aciklama:"Önceki bulgular, kontrol listesi, topoloji ve politika toplantıda neyi sorgulayacağını belirler. Fiyat teklifleri ve sosyal medya hesapları bu kontrolün kapsamında değildir."},
+ {id:"v3",asama:3,baslik:"Toplantı: ilk soru",
+  anlatim:"Toplantıda BT Güvenlik Müdürü ile görüşüyorsun.",
+  diyalog:[["Sen (denetçi)","Kurumunuzda uzaktan erişim hangi yöntemlerle sağlanıyor? VPN erişimleri nasıl yönetiliyor?"],["BT Güvenlik Müdürü","Çalışanlarımız GlobalProtect VPN üzerinden bağlanıyor. Kullanıcılar Active Directory üzerinden yönetiliyor. Uzaktan erişim için MFA kullanıyoruz."]],
+  rehber:"Kurumun beyanı bir başlangıç noktasıdır; denetçi beyanı kanıtla doğrular.",
+  soru:"Şimdi nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"VPN kullanıcı listesini, MFA yapılandırmasını ve erişim politikalarını talep ederim.",p:2},
+   {id:"B",t:"MFA kullanıldığı için kontrolü yeterli kabul ederim.",p:0},
+   {id:"C",t:"Sadece VPN ürününün marka ve modelini öğrenirim.",p:0}],
+  dal:{B:"v3b",C:"v3b"},
+  aciklama:"MFA kullanılması olumlu bir bilgidir ancak tek başına uzaktan erişim kontrolünün yeterliliğini kanıtlamaz. Kullanıcı yetkileri, erişim politikaları, hesap yaşam döngüsü ve bağlantı kayıtları da incelenmelidir.\n**Bir sonraki adım:** VPN kullanıcı listesini ve erişim politikalarını incele."},
+ {id:"v3b",asama:3,baslik:"Kıdemli denetçinin notu",
+  anlatim:"Ekip lideri çalışma kâğıdını görüyor ve şu notu düşüyor: \"Kurumun sözlü beyanı kanıt değildir. MFA'nın gerçekten tüm VPN kullanıcılarına uygulandığını, istisna olup olmadığını ve kimlerin VPN yetkisi olduğunu görmeden ilerleyemeyiz.\"",
+  soru:"Bu durumda kurumdan ilk olarak ne istemelisin?",tip:"tek",
+  secenekler:[{id:"A",t:"MFA yapılandırmasının ekran görüntüsü, MFA istisna listesi ve VPN yetki listesi",p:2},
+   {id:"B",t:"Yalnızca uzaktan erişim politikası",p:1},
+   {id:"C",t:"Hiçbir şey; beyan yeterli",p:0}],
+  aciklama:"Politika kuralı tanımlar ama uygulandığını göstermez. MFA'nın gerçekten açık olduğu ve kimleri kapsadığı yapılandırma ve listelerle doğrulanır."},
+ {id:"v4",asama:3,baslik:"Toplantı: MFA istisnaları",
+  diyalog:[["Sen (denetçi)","MFA tüm VPN kullanıcıları için zorunlu mu? İstisna tanımlanmış hesap var mı?"],["BT Güvenlik Müdürü","Genel olarak evet. Yalnızca iki tedarikçi hesabı eski bir entegrasyon nedeniyle MFA'sız bağlanıyor, onlar zaten dış firma."]],
+  rehber:"İstisnalar, kontrollerin en sık delindiği yerdir. Gerekçe, onay, süre ve telafi edici kontrol sorulmalıdır.",
+  soru:"Bu cevaba nasıl yaklaşırsın?",tip:"tek",
+  secenekler:[{id:"A",t:"İstisna hesaplarının listesini, gerekçesini, onayını ve süresini isterim; bu hesaplara hangi sistemlere erişim verildiğini ve telafi edici kontrolleri sorarım.",p:2},
+   {id:"B",t:"Tedarikçi hesapları kurum çalışanı olmadığı için kapsam dışı sayarım.",p:0},
+   {id:"C",t:"Not alırım, raporda \"MFA kullanılıyor\" yazarım.",p:0}],
+  aciklama:"Dış hizmet sağlayıcı hesapları da kurum ağına erişir ve çoğu zaman en riskli hesaplardır. MFA istisnası gerekçesi, onayı ve telafi edici kontrolleri (IP kısıtı, süreli erişim, ek izleme) olmadan kabul edilemez."},
+ {id:"v5",asama:4,baslik:"Kanıt talebi",
+  anlatim:"Toplantı sonrası kurumdan yazılı kanıt talebinde bulunacaksın.",
+  ref:[["BDDK","Md.14.7",["209","210","211","212","214","215"]],["SPK","Md.13.7",["ÇK.203","ÇK.204","ÇK.205","ÇK.207","ÇK.208"]],["SPK","Md.13.8",["ÇK.211"]]],
+  rehber:"Kontrol listesindeki kanıtları esas al: yöntem, yetki listesi, onaylar, kısıtlar, zaman aşımı ve dönem içi loglar.",
+  soru:"Hangi kanıtları talep edersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"MFA yöntemi ve yapılandırmasının ekran görüntüsü (istisnalar dahil)",dogru:true},
+   {id:"B",t:"VPN erişim yetkisi olan kullanıcıların listesi",dogru:true},
+   {id:"C",t:"VPN yetkilerine ait talep ve onay kayıtları",dogru:true},
+   {id:"D",t:"Denetim dönemine ait VPN bağlantı logları",dogru:true},
+   {id:"E",t:"Oturum zaman aşımı ve cihaz/IP kısıtı ayarlarının ekran görüntüleri",dogru:true},
+   {id:"F",t:"VPN cihazının satın alma faturası",dogru:false},
+   {id:"G",t:"Tüm çalışanların özgeçmişleri",dogru:false}],
+  aciklama:"İlk beş kanıt doğrudan kontrol listesinde yer alır (bağlantılara bak). Fatura ve özgeçmişler kontrolün işleyişi hakkında bilgi vermez; gereksiz kanıt talebi kurumu meşgul eder ve denetimi yavaşlatır."},
+ {id:"v6",asama:5,baslik:"Kanıt inceleme: VPN yetki listesi",
+  anlatim:"Kurum VPN yetki listesini ve İK'dan alınan dönem içi ayrılan personel listesini gönderdi.",
+  kanit:{baslik:"VPN yetki listesi (dışa aktarım tarihi 30.06)",kolonlar:["Kullanıcı","Birim","VPN grubu","MFA","Son bağlantı"],
+   satirlar:[["a.yilmaz","Operasyon","VPN-Standart","Evet","28.06"],["m.demir","BT","VPN-Yönetici","Evet","29.06"],["ayse.k","Muhasebe","VPN-Standart","Evet","02.04"],["tedarik_x","Dış firma","VPN-Tam-Erişim","Hayır","27.06"],["tedarik_y","Dış firma","VPN-Standart","Hayır","12.01"],["test.vpn","—","VPN-Standart","Evet","15.05"],["c.kaya","Hazine","VPN-Standart","Evet","30.06"]],
+   not:"İK ayrılan personel listesi: ayse.k — işten ayrılış 15.03."},
+  rehber:"Listeyi üç soruyla tara: Bu kişi hâlâ kurumda mı? MFA'sı var mı? Erişimi ihtiyacıyla orantılı mı? Kişiye bağlı olmayan hesap var mı?",
+  soru:"Bu kanıtta hangi bulguları tespit edersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Ayrılış tarihinden (15.03) sonra ayse.k hesabıyla bağlantı yapılmış (02.04).",dogru:true},
+   {id:"B",t:"MFA'sız tedarikçi hesabı tam erişim grubunda.",dogru:true},
+   {id:"C",t:"Kişiye bağlı olmayan \"test.vpn\" hesabı aktif ve kullanılıyor.",dogru:true},
+   {id:"D",t:"tedarik_y altı aydır kullanılmıyor ama aktif.",dogru:true},
+   {id:"E",t:"Tüm kullanıcılarda MFA açık.",dogru:false},
+   {id:"F",t:"Liste eksiksiz ve sorunsuz.",dogru:false}],
+  aciklama:"Dört bulgu da gerçek: ayrılan personelin hesabıyla bağlantı (hesap kapatma süreci işlememiş), MFA'sız ve geniş yetkili tedarikçi hesabı, kişiye bağlı olmayan jenerik test hesabı ve uzun süredir kullanılmayan aktif hesap. Bu liste ayrıca İK listesi ve talep-onay kayıtlarıyla karşılaştırılmalıdır."},
+ {id:"v7",asama:6,baslik:"Ek sorgulama",
+  anlatim:"En kritik bulgu: ayse.k 15.03'te ayrılmış ama 02.04'te hesabıyla VPN bağlantısı yapılmış.",
+  rehber:"Önce olguyu netleştir: bağlantı gerçekten yapıldı mı, nereden, ne kadar sürdü, hangi sistemlere erişildi? Sonuç çıkarmadan önce kanıt topla.",
+  soru:"Nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"Bu bağlantının loglarını (kaynak IP, süre, erişilen sistemler), hesabın kapatılma kaydını ve olayın bilgi güvenliği tarafından incelenip incelenmediğini sorarım.",p:2},
+   {id:"B",t:"Kurum \"muhtemelen sistem hatası\" dediği için konuyu kapatırım.",p:0},
+   {id:"C",t:"Hemen \"siber saldırı tespit edildi\" bulgusu yazarım.",p:0}],
+  dal:{C:"v7b"},
+  aciklama:"Denetçi olguları kanıtla netleştirir: sözlü açıklamayla kapatmaz, kanıt olmadan da sonuca atlamaz. Loglar, hesabın kapatılma tarihi ve olay kaydı istenir."},
+ {id:"v7b",asama:6,baslik:"Dikkat: kanıtsız sonuç",
+  anlatim:"Ekip lideri uyarıyor: \"Bağlantının kim tarafından yapıldığını bilmiyoruz. Belki hesap bir başkası tarafından kullanıldı, belki ayrılış tarihi sistemde yanlış. Bulgu, gördüğümüz olgu üzerine yazılır: ayrılan personelin hesabı kapatılmamış ve bu hesapla bağlantı yapılmış.\"",
+  soru:"Bulguyu hangi ifadeyle kayda alırsın?",tip:"tek",
+  secenekler:[{id:"A",t:"Ayrılan personele ait VPN hesabının kapatılmadığı ve ayrılış sonrası bu hesapla bağlantı yapıldığı görülmüştür; bağlantı ayrıntıları talep edilmiştir.",p:2},
+   {id:"B",t:"Kurum siber saldırıya uğramıştır.",p:0}],
+  aciklama:"Bulgu ifadesi, kanıtla desteklenen olguyu söyler ve henüz bilinmeyeni (kimin bağlandığı) iddia etmez."},
+ {id:"v8",asama:7,baslik:"Değerlendirme",
+  anlatim:"Elindekiler: MFA genel olarak uygulanıyor; ancak iki tedarikçi hesabı MFA'sız, biri tam erişimli; ayrılan bir personelin hesabı kapatılmamış ve kullanılmış; jenerik bir test hesabı aktif.",
+  rehber:"Kontrolün önemli bir parçasının (hesap yaşam döngüsü ve MFA kapsamı) çalışmadığını gösteren kanıt varsa, ek bilgi beklemek sonucu değiştirmez.",
+  soru:"Uzaktan erişim kontrolü için değerlendirmen nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Yeterli",p:0},{id:"B",t:"Ek Bilgi Gerekli",p:1},{id:"C",t:"Yetersiz",p:2}],
+  dal:{A:"v8b"},
+  aciklama:"**Yetersiz.** Ayrılan personelin hesabının açık kalıp kullanılması ve MFA istisnalarının gerekçesiz olması, kontrolün etkin çalışmadığını gösteren kanıtlardır. Bağlantı ayrıntıları için ek bilgi istenmesi doğrudur ama bu, mevcut eksikliği ortadan kaldırmaz. (Ek Bilgi Gerekli kısmen kabul edilebilir: yalnızca ayrılış tarihi doğrulanmamış olsaydı uygun olurdu.)"},
+ {id:"v8b",asama:7,baslik:"Kalite kontrol incelemesi",
+  anlatim:"Kalite kontrol sorumlusu \"Yeterli\" değerlendirmesini geri çeviriyor: \"Kanıtlarda ayrılan personel hesabıyla bağlantı ve MFA'sız tam yetkili tedarikçi hesabı var. Bu bulgular dururken kontrol yeterli sayılamaz.\"",
+  soru:"Değerlendirmeyi nasıl düzeltirsin?",tip:"tek",
+  secenekler:[{id:"A",t:"Yetersiz olarak değiştiririm ve bulguları gerekçe olarak yazarım.",p:2},{id:"B",t:"Yeterli olarak bırakırım; MFA genel olarak var.",p:0}],
+  aciklama:"Değerlendirme, en önemli eksikliklere göre verilir; olumlu genel tablo, somut eksiklikleri dengelemez."},
+ {id:"v9",asama:8,baslik:"Raporlama",
+  anlatim:"**Örnek çalışma kâğıdı (eğitim amaçlı)**\nKontrol: Uzaktan erişim yetkileri ve çok faktörlü kimlik doğrulama\nİncelenen kanıtlar: VPN yetki listesi (30.06), İK ayrılan personel listesi, MFA yapılandırması, toplantı notları\nYapılan çalışma: Yetki listesi İK listesiyle karşılaştırıldı, MFA istisnaları sorgulandı.\nSonuç: Yetersiz\n\nŞimdi tespit açıklamasını seçmen gerekiyor.",
+  rehber:"İyi bir tespit: olguyu, kriteri (hangi kontrol), riski ve talebi içerir; duygusal veya genel ifadeler içermez.",
+  soru:"Çalışma kâğıdına hangi tespit açıklamasını yazarsın?",tip:"tek",
+  secenekler:[{id:"A",t:"Yapılan incelemede, 15.03 tarihinde ayrılan bir personele ait VPN hesabının kapatılmadığı ve 02.04 tarihinde bu hesapla bağlantı yapıldığı, iki tedarikçi hesabının MFA olmadan bağlandığı ve bunlardan birinin tam erişim grubunda yer aldığı görülmüştür. Söz konusu durum uzaktan erişim kontrolünün etkin şekilde uygulanmadığını göstermektedir. Hesap kapatma sürecinin işletilmesi, MFA istisnalarının gerekçelendirilerek kaldırılması ve ilgili bağlantının incelenmesi beklenmektedir.",p:2},
+   {id:"B",t:"VPN güvenliği çok kötü, acilen düzeltilmeli.",p:0},
+   {id:"C",t:"MFA kullanıldığı görülmüştür, sorun yoktur.",p:0}],
+  aciklama:"A seçeneği olguyu tarih ve hesap bazında verir, etkisini belirtir ve beklenen aksiyonu söyler. B ölçülebilir değildir, C ise kanıtlarla çelişir."}
+ ]},
+/* ------------------------------------------------------------------ */
+{id:"firewall",ad:"Firewall güvenlik kuralları denetimi",seviye:"Orta",konu:"Ağ güvenliği",sure:20,
+ ozet:"Kurumun firewall kural setini, ağ ayrımını ve IPS kullanımını inceleyip riskli kuralları tespit ediyorsun.",
+ ref:[["BDDK","Md.14.1",["193","194","195","196"]],["BDDK","Md.14.2",["197","198","200"]],["SPK","Md.13.1",["ÇK.189","ÇK.190"]],["SPK","Md.13.9",["ÇK.212","ÇK.213","ÇK.214"]]],
+ adimlar:[
+ {id:"f1",asama:1,baslik:"Bu kontrol neyi amaçlıyor?",
+  anlatim:"Kurumun internet çıkışında ve iç ağ bölümleri arasında yeni nesil firewall'lar (NGFW) bulunuyor.",
+  ref:[["BDDK","Md.14.2",[]],["SPK","Md.13.9",[]]],
+  rehber:"Firewall kurallarının amacı, yalnızca gerekli trafiğe izin verip gerisini engellemektir.",
+  soru:"Firewall kural denetiminin temel amacı nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Ağlar arası trafiğin yalnızca iş ihtiyacı kadar açık, gerekçeli, kayıt altında ve güvenlik profilleriyle korunuyor olduğunu doğrulamak.",p:2},
+   {id:"B",t:"Firewall cihazının marka ve modelinin güncel olduğunu kontrol etmek.",p:0},
+   {id:"C",t:"Kural sayısının mümkün olduğunca az olduğunu doğrulamak.",p:1}],
+  aciklama:"Kural sayısı tek başına ölçüt değildir; önemli olan her kuralın dar, gerekçeli, loglanan ve gerektiğinde IPS ile korunan bir kural olmasıdır. Marka ve model bilgi amaçlı istenir ama amacın kendisi değildir."},
+ {id:"f2",asama:2,baslik:"Hazırlık",
+  anlatim:"Firewall incelemesinde kural setini doğru okuyabilmek için ağın yapısını bilmen gerekir.",
+  ref:[["BDDK","Md.14.1",["194","195"]]],
+  rehber:"Hangi ağın nerede olduğunu (DMZ, iç ağ, sunucu ağı) bilmeden bir kuralın riskini anlayamazsın.",
+  soru:"Toplantıdan önce neleri incelersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Fiziksel ve mantıksal ağ topolojileri",dogru:true},{id:"B",t:"Önceki denetimdeki firewall bulguları",dogru:true},{id:"C",t:"İnternete açık hizmetlerin listesi (biliniyorsa)",dogru:true},{id:"D",t:"Firewall kural setinin hangi formatta alınacağı (tam dışa aktarım)",dogru:true},{id:"E",t:"Firewall cihazlarının garanti belgeleri",dogru:false}],
+  aciklama:"Topoloji, önceki bulgular ve internete açık hizmetler kuralları yorumlamak için gerekir. Kural setinin ekran görüntüsü yerine tam dışa aktarımla alınması eksiksizlik açısından önemlidir. Garanti belgesi bu kontrolle ilgili değildir."},
+ {id:"f3",asama:3,baslik:"Toplantı",
+  diyalog:[["Sen (denetçi)","Firewall kuralları nasıl yönetiliyor, ne sıklıkla gözden geçiriliyor?"],["Ağ Güvenliği Yöneticisi","Tüm kural değişiklikleri değişiklik talebiyle yapılıyor. Kural setini yılda bir gözden geçiriyoruz. İnternete açık kurallarda IPS açık."]],
+  rehber:"Üç beyan var: değişiklik talebi, yıllık gözden geçirme, IPS. Her biri ayrı kanıtla doğrulanır.",
+  soru:"Nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"Tam kural setini, son gözden geçirmenin kanıtını, örneklem bazında değişiklik kayıtlarını ve IPS profillerini talep ederim.",p:2},
+   {id:"B",t:"Beyanları yeterli kabul eder, bir sonraki konuya geçerim.",p:0},
+   {id:"C",t:"Yalnızca kural setinin ilk sayfasının ekran görüntüsünü isterim.",p:0}],
+  dal:{B:"f3b",C:"f3b"},
+  aciklama:"Her beyan kanıtla doğrulanmalıdır. Kural setinin tamamı istenmelidir; kısmi ekran görüntüsü riskli kuralları gizleyebilir."},
+ {id:"f3b",asama:3,baslik:"Eksik kapsam",
+  anlatim:"Ekip lideri: \"Kural setinin yalnızca bir kısmını görerek veya beyana dayanarak firewall hakkında görüş veremeyiz. Riskli kurallar genelde listenin ortasında, yıllar önce eklenmiş kurallardır.\"",
+  soru:"Kural setini hangi biçimde istemelisin?",tip:"tek",
+  secenekler:[{id:"A",t:"Tüm kuralları içeren dışa aktarım (kaynak, hedef, servis, aksiyon, log, güvenlik profili, açıklama, kullanım sayısı)",p:2},{id:"B",t:"Kurumun seçtiği birkaç kuralın ekran görüntüsü",p:0}],
+  aciklama:"Örneklemi denetçi seçer; bunun için önce tüm kural setini görmesi gerekir."},
+ {id:"f4",asama:4,baslik:"Kanıt talebi",
+  ref:[["BDDK","Md.14.1",["193","194","195","196"]],["BDDK","Md.14.2",["197","198","200"]],["SPK","Md.13.9",["ÇK.212","ÇK.213","ÇK.214"]]],
+  rehber:"Kontrol listesi bilgi, topoloji, segmentasyon, kural ve IPS kuralı istiyor. Gözden geçirme ve değişiklik kayıtları kurumun beyanını doğrulamak için gereklidir.",
+  soru:"Hangi kanıtları talep edersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Tüm firewall kurallarının dışa aktarımı",dogru:true},{id:"B",t:"Mantıksal ağ topolojisi ve segmentasyon (interface/VLAN) ekranları",dogru:true},{id:"C",t:"IPS profilleri ve hangi kurallara uygulandığı",dogru:true},{id:"D",t:"Son kural gözden geçirmesinin kanıtı (rapor, tutanak)",dogru:true},{id:"E",t:"Örneklem kurallar için değişiklik talebi ve onay kayıtları",dogru:true},{id:"F",t:"Firewall eğitim sertifikaları",dogru:false},{id:"G",t:"Kullanıcı memnuniyet anketi",dogru:false}],
+  aciklama:"A–C doğrudan kontrol listesindeki kanıtlardır. D ve E, kurumun toplantıdaki beyanlarını doğrulamak için istenir (bu iki kanıt eğitim amaçlı önerilir; kontrol listesinde ayrı numarası yoktur). Sertifika ve anket bu kontrolün işleyişini göstermez."},
+ {id:"f5",asama:5,baslik:"Kanıt inceleme: kural seti",
+  anlatim:"Kurumun internet firewall'undan alınan kural seti dışa aktarımı geldi (yalnızca izin kurallarından bir kesit).",
+  kanit:{baslik:"Firewall kural seti (kesit)",kolonlar:["No","Kaynak","Hedef","Servis","Aksiyon","Log","IPS","Açıklama","Son kullanım"],
+   satirlar:[["4","Internet","DMZ-Web","HTTPS","İzin","Açık","Var","CHG-1021 web portal","Bugün"],["7","Internet","DMZ-Mail","SMTP","İzin","Açık","Yok","CHG-0877 e-posta","Bugün"],["12","any","any","any","İzin","Kapalı","Yok","—","Dün"],["18","Internet","DB-Sunucu-01","TCP 1433","İzin","Açık","Yok","geçici test","3 gün önce"],["25","10.20.0.0/16","Sunucu-Ağı","any","İzin","Açık","Var","—","2024"],["31","Yönetim-Ağı","FW-Yönetim","HTTPS, SSH","İzin","Açık","—","CHG-1102 yönetim","Bugün"]],
+   not:"Son satır: örtük red (implicit deny) mevcut."},
+  rehber:"Her kuralda sor: kaynak-hedef-servis dar mı, açıklaması/talebi var mı, loglanıyor mu, internetten geliyorsa IPS var mı, hâlâ kullanılıyor mu?",
+  soru:"Hangi kuralları riskli olarak işaretlersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Kural 12: any-any-any izin, log kapalı, açıklama yok",dogru:true},{id:"B",t:"Kural 18: internetten veritabanı sunucusuna doğrudan erişim, \"geçici test\"",dogru:true},{id:"C",t:"Kural 7: internete açık e-posta servisinde IPS yok",dogru:true},{id:"D",t:"Kural 25: açıklamasız, servis any ve uzun süredir kullanılmıyor",dogru:true},{id:"E",t:"Kural 4: DMZ web portalına HTTPS, IPS ve log açık",dogru:false},{id:"F",t:"Kural 31: yönetim ağından firewall yönetimine erişim",dogru:false}],
+  aciklama:"Kural 12 firewall'u fiilen devre dışı bırakır. Kural 18 DMZ'yi atlayıp veritabanını internete açar. Kural 7 internete açık bir serviste IPS korumasını eksik bırakır. Kural 25 sahipsiz ve gereksizdir. Kural 4 ve 31 dar, gerekçeli ve loglanan kurallardır."},
+ {id:"f6",asama:6,baslik:"Ek sorgulama: kural 18",
+  anlatim:"Kural 18, internetten DB-Sunucu-01'in 1433 portuna (SQL Server) erişime izin veriyor ve 3 gün önce kullanılmış.",
+  rehber:"Denetçi bağımsızdır: kuralı kendisi değiştirmez veya değiştirilmesini emretmez; olguyu netleştirir ve riski bildirir.",
+  soru:"Nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"Kuralın iş gerekçesini, değişiklik talebini ve onayını, kuralı kimin eklediğini, son bağlantıların kaynak IP'lerini ve bu sunucuda başka koruma olup olmadığını sorarım; riski kuruma hemen bildiririm.",p:2},
+   {id:"B",t:"Firewall yöneticisinden kuralı hemen silmesini ister, silindiğini görünce bulguyu kapatırım.",p:0},
+   {id:"C",t:"Kural son 3 günde az kullanıldığı için önemsiz sayarım.",p:0}],
+  dal:{B:"f6b"},
+  aciklama:"Kritik riskler kuruma derhal iletilir, ancak düzeltme kararı ve uygulaması yönetime aittir. Bulgunun kaydı, düzeltme yapılsa bile denetim dönemindeki durumu yansıtacak şekilde kalır."},
+ {id:"f6b",asama:6,baslik:"Denetçi bağımsızlığı",
+  anlatim:"Ekip lideri: \"Kurum kuralı sildi, güzel; ama bulgu ortadan kalkmadı. Kural denetim döneminde açıktı ve 3 gün önce kullanıldı. Ayrıca kuralın nasıl onaysız eklenebildiği, yani değişiklik yönetimindeki açık, hâlâ duruyor.\"",
+  soru:"Bu durumda ne yaparsın?",tip:"tek",
+  secenekler:[{id:"A",t:"Bulguyu denetim dönemindeki durumla kaydeder, düzeltmeyi \"denetim sırasında giderildi\" notuyla eklerim ve değişiklik kayıtlarını sorgularım.",p:2},{id:"B",t:"Kural silindiği için bulguyu rapordan çıkarırım.",p:0}],
+  aciklama:"Denetim sırasında giderilen eksiklik rapora not olarak yansıtılır; kök neden (onaysız değişiklik) ayrıca değerlendirilir."},
+ {id:"f7",asama:7,baslik:"Değerlendirme",
+  anlatim:"Kural setinde any-any kuralı, internetten veritabanına açık kural, IPS'siz internete açık servis ve sahipsiz kural bulundu. Kurum yıllık gözden geçirme yaptığını söylüyor ancak kanıtı henüz gelmedi.",
+  rehber:"Gözden geçirme kanıtı gelse bile bu kuralların varlığı gözden geçirmenin etkin olmadığını gösterir.",
+  soru:"Değerlendirmen nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Yeterli",p:0},{id:"B",t:"Ek Bilgi Gerekli",p:1},{id:"C",t:"Yetersiz",p:2}],
+  aciklama:"**Yetersiz.** Kural setinde kontrolü fiilen etkisiz kılan kurallar (any-any, internetten veritabanına erişim) mevcuttur. Gözden geçirme kanıtının beklenmesi bu sonucu değiştirmez; ancak gözden geçirme ve değişiklik kayıtları talep edilmeye devam edilir."},
+ {id:"f8",asama:8,baslik:"Raporlama",
+  anlatim:"**Örnek çalışma kâğıdı (eğitim amaçlı)**\nKontrol: Firewall kuralları ve ağ ayrımı\nİncelenen kanıtlar: Kural seti dışa aktarımı, mantıksal topoloji, IPS profilleri\nYapılan çalışma: Tüm izin kuralları kaynak/hedef/servis, log, IPS ve açıklama açısından incelendi.\nSonuç: Yetersiz",
+  rehber:"Bulguyu kural numarası, etkisi ve beklenen aksiyonla yaz.",
+  soru:"Hangi tespit açıklamasını yazarsın?",tip:"tek",
+  secenekler:[{id:"A",t:"Yapılan incelemede, internet firewall'unda kaynak, hedef ve servisi \"any\" olan ve loglanmayan bir izin kuralı (12), internetten veritabanı sunucusuna 1433 portundan erişim veren ve \"geçici test\" açıklamalı bir kural (18) ile internete açık e-posta servisinde IPS koruması olmayan bir kural (7) bulunduğu görülmüştür. Söz konusu kurallar ağ güvenlik kontrollerinin etkinliğini zayıflatmaktadır. Kuralların iş gerekçesine göre daraltılması veya kaldırılması, kural gözden geçirme ve değişiklik onay süreçlerinin etkinleştirilmesi beklenmektedir.",p:2},
+   {id:"B",t:"Firewall kuralları karmaşık, sadeleştirilmeli.",p:0},{id:"C",t:"Firewall mevcut ve çalışıyor.",p:1}],
+  aciklama:"A olguyu kural numaralarıyla ve etkisiyle verir. B ölçülebilir değildir. C doğru bir bilgi olsa da kontrolün yeterliliği hakkında yanıltıcıdır."}
+ ]},
+/* ------------------------------------------------------------------ */
+{id:"ad-yetki",ad:"Active Directory kullanıcı ve yetki yönetimi",seviye:"İleri",konu:"Kimlik ve erişim yönetimi",sure:25,
+ ozet:"Active Directory'deki yüksek yetkili grupları, hesap yaşam döngüsünü, servis hesaplarını ve parola politikasını denetliyorsun.",
+ ref:[["BDDK","Md.11.6",["117"]],["BDDK","Md.11.7",["118","123","131","135"]],["BDDK","Md.11.9",["143","144"]],["BDDK","Md.11.10",["145"]],["BDDK","Md.11.11",["148","149","150"]],["BDDK","Md.11.12",["155","156","157"]],["SPK","Md.15.5",["ÇK.274","ÇK.275","ÇK.276"]],["SPK","Md.15.9",["ÇK.284","ÇK.285","ÇK.286"]],["SPK","Md.16.1",["ÇK.287"]],["SPK","Md.16.2",["ÇK.288"]],["SPK","Md.16.3",["ÇK.289","ÇK.290","ÇK.291"]],["SPK","Md.16.5",["ÇK.293"]]],
+ adimlar:[
+ {id:"a1",asama:1,baslik:"Bu kontrol neyi amaçlıyor?",
+  anlatim:"Kurumda kullanıcıların büyük bölümü Active Directory (AD) hesaplarıyla sistemlere erişiyor. Domain Admins grubundaki bir hesap, etki alanındaki tüm sistemlerde tam yetkiye sahiptir.",
+  ref:[["BDDK","Md.11.7",[]],["SPK","Md.16.1",[]]],
+  rehber:"Kimlik ve erişim yönetiminin özü: doğru kişi, doğru yetki, doğru süre, izlenebilirlik.",
+  soru:"Bu denetimin temel amacı nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Hesapların kişiye bağlı, iş ihtiyacıyla sınırlı, onaylı ve zamanında kapatılan hesaplar olduğunu; ayrıcalıklı hesapların sıkı kontrol edildiğini doğrulamak.",p:2},{id:"B",t:"AD sunucularının donanım kapasitesini değerlendirmek.",p:0},{id:"C",t:"Yalnızca parola politikasını kontrol etmek.",p:1}],
+  aciklama:"Parola politikası önemli bir parçadır ama tek başına yeterli değildir; yetkilerin ihtiyaçla sınırlı olması, hesap yaşam döngüsü ve ayrıcalıklı hesap yönetimi de kapsamdadır."},
+ {id:"a2",asama:2,baslik:"Hazırlık",
+  rehber:"AD incelemesinde karşılaştırma kaynakları kritik: İK listeleri ve onaylı yetki matrisi olmadan bir hesabın uygun olup olmadığını bilemezsin.",
+  soru:"Toplantıdan önce neleri hazırlarsın veya istersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Denetim dönemine ait İK işe giriş, ayrılış ve görev değişikliği listeleri",dogru:true},{id:"B",t:"Rol-yetki matrisi veya yetki tanımları",dogru:true},{id:"C",t:"Önceki denetimin erişim yönetimi bulguları",dogru:true},{id:"D",t:"Yüksek yetkili AD gruplarının (Domain Admins, Enterprise Admins vb.) adları",dogru:true},{id:"E",t:"Kullanıcıların e-posta içerikleri",dogru:false}],
+  ref:[["BDDK","Md.11.9",["143"]],["BDDK","Md.11.1",["101"]]],
+  aciklama:"İK listeleri ve yetki matrisi karşılaştırma için gereklidir. E-posta içerikleri bu kontrolle ilgisizdir ve gizlilik açısından da talep edilmemelidir."},
+ {id:"a3",asama:3,baslik:"Toplantı",
+  diyalog:[["Sen (denetçi)","Yüksek yetkili AD hesapları nasıl yönetiliyor? Ayrılan personelin hesapları nasıl kapatılıyor?"],["Sistem Yönetimi Müdürü","Domain Admins grubunda 4 kişi var, hepsi sistem ekibinden. Yetkiler yılda bir gözden geçiriliyor. İK ayrılışı bildirdiğinde hesap aynı gün kapatılıyor."]],
+  rehber:"Sayılar ve süreler (4 kişi, aynı gün) doğrudan test edilebilir beyanlardır.",
+  soru:"Nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"Domain Admins ve diğer yüksek yetkili grupların güncel üye dışa aktarımını, gözden geçirme kanıtını ve ayrılan personel için hesap kapatma tarihlerini (İK listesiyle karşılaştırmak üzere) isterim.",p:2},{id:"B",t:"Beyanlar tutarlı olduğu için kabul ederim.",p:0},{id:"C",t:"Yalnızca Domain Admins grubunun ekran görüntüsünü isterim.",p:1}],
+  aciklama:"Ekran görüntüsü tek grubu ve tek anı gösterir. Hem gruplar hem de hesap kapatma süreci, karşılaştırılabilir listelerle test edilmelidir."},
+ {id:"a4",asama:4,baslik:"Kanıt talebi",
+  ref:[["BDDK","Md.11.6",["117"]],["BDDK","Md.11.7",["118","123"]],["BDDK","Md.11.9",["143","144"]],["BDDK","Md.11.11",["148","149"]],["SPK","Md.16.1",["ÇK.287"]],["SPK","Md.16.2",["ÇK.288"]],["SPK","Md.16.3",["ÇK.289"]],["SPK","Md.15.5",["ÇK.274","ÇK.275"]]],
+  rehber:"Hesap listesi, yetki gözden geçirmesi, İK değişikliklerine göre güncelleme kanıtları, ayrıcalıklı hesaplar ve parola ayarları kontrol listesinde ayrı ayrı istenir.",
+  soru:"Hangi kanıtları talep edersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Yüksek yetkili grupların üye listesi (hesap türü, son giriş ve parola değişim tarihiyle)",dogru:true},{id:"B",t:"Tüm kullanıcı hesaplarının durum listesi (aktif/pasif, son giriş)",dogru:true},{id:"C",t:"Denetim dönemindeki yetki gözden geçirmesinin kanıtı",dogru:true},{id:"D",t:"İK ayrılışlarına karşılık hesap kapatma kayıtları",dogru:true},{id:"E",t:"Parola ve hesap kilitleme politikası çıktısı (GPO)",dogru:true},{id:"F",t:"AD sunucularının satın alma sözleşmesi",dogru:false}],
+  aciklama:"A–E kontrol listesindeki kanıtlarla örtüşür (bağlantılara bak). Satın alma sözleşmesi yetki yönetimi hakkında bilgi vermez."},
+ {id:"a5",asama:5,baslik:"Kanıt inceleme: Domain Admins",
+  anlatim:"Domain Admins grubunun üye dışa aktarımı geldi. Toplantıda grupta 4 kişi olduğu söylenmişti.",
+  kanit:{baslik:"Domain Admins üyeleri (dışa aktarım 30.06)",kolonlar:["Hesap","Tür","Sahibi","Son giriş","Parola son değişim","Durum"],
+   satirlar:[["adm.mdemir","Kişisel yönetici","M. Demir (Sistem)","29.06","02.05","Aktif"],["adm.skaya","Kişisel yönetici","S. Kaya (Sistem)","30.06","11.04","Aktif"],["adm.ezengin","Kişisel yönetici","E. Zengin (şu an Proje Ofisi)","10.06","15.01","Aktif"],["adm.boz","Kişisel yönetici","B. Öz (Sistem)","28.06","20.05","Aktif"],["svc_backup","Servis hesabı","—","30.06","2019","Aktif"],["Administrator","Yerleşik","—","18.06","2021","Aktif"],["ext_destek","Dış firma","Destek Ltd.","22.05","03.03","Aktif"]],
+   not:"İK görev değişikliği listesi: E. Zengin — 01.03 tarihinde Sistem biriminden Proje Ofisine geçti."},
+  rehber:"Beyanla karşılaştır (4 kişi), görev değişikliklerine bak, kişiye bağlı olmayan hesapları ve eski parolaları işaretle.",
+  soru:"Hangi bulguları tespit edersin? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Grupta beyan edilen 4 yerine 7 hesap var.",dogru:true},{id:"B",t:"Görev değiştiren E. Zengin'in yönetici yetkisi kaldırılmamış.",dogru:true},{id:"C",t:"svc_backup servis hesabı Domain Admins'te ve parolası 2019'dan beri değişmemiş.",dogru:true},{id:"D",t:"Yerleşik Administrator hesabı aktif ve kullanılıyor; kimin kullandığı belli değil.",dogru:true},{id:"E",t:"Dış firma hesabı en yüksek yetki grubunda.",dogru:true},{id:"F",t:"Tüm hesaplar kişiye bağlı ve uygun.",dogru:false}],
+  aciklama:"Beşi de bulgudur: beyan ile kanıt çelişiyor; görev değişikliğinde yetki güncellenmemiş; servis hesabı gereğinden yüksek yetkili ve parolası eski; yerleşik hesap kişiye bağlı değil (kullanan gerçek kişiye sorumluluk atanmalı); dış firma hesabına en yüksek yetki verilmiş."},
+ {id:"a6",asama:5,baslik:"Kanıt inceleme: parola politikası",
+  anlatim:"Etki alanı parola ve kilitleme politikası çıktısı geldi.",
+  kanit:{baslik:"Default Domain Policy (GPO çıktısı, özet)",kolonlar:["Ayar","Değer"],
+   satirlar:[["Minimum parola uzunluğu","6 karakter"],["Parola karmaşıklığı","Etkin"],["Maksimum parola yaşı","0 (süresiz)"],["Parola geçmişi","0"],["Hesap kilitleme eşiği","0 (kilitleme yok)"]],
+   not:"Kurum parola politikası dokümanında asgari uzunluk 10 karakter ve 90 günde değişim yazıyor."},
+  ref:[["BDDK","Md.11.11",["148","150","152"]],["SPK","Md.15.5",["ÇK.274","ÇK.275","ÇK.276"]]],
+  rehber:"Teknik ayarı hem kurumun kendi politikasıyla hem de kontrol listesinin beklediği unsurlarla (uzunluk-karmaşıklık, periyodik değişim, eski parola kullanımı) karşılaştır.",
+  soru:"Hangi tespitleri yaparsın? (Birden fazla seçebilirsin.)",tip:"coklu",
+  secenekler:[{id:"A",t:"Uygulanan asgari uzunluk (6) kurumun kendi politikasındaki değerden (10) düşük.",dogru:true},{id:"B",t:"Parolalar hiçbir zaman değişmeye zorlanmıyor (maksimum yaş 0).",dogru:true},{id:"C",t:"Eski parolaların tekrar kullanımı engellenmiyor (geçmiş 0).",dogru:true},{id:"D",t:"Hesap kilitleme olmadığı için kaba kuvvet denemelerine karşı koruma zayıf.",dogru:true},{id:"E",t:"Karmaşıklık etkin olduğu için politika yeterli.",dogru:false}],
+  aciklama:"Teknik ayarlar kurumun kendi politikasıyla çelişiyor ve kontrol listesinin beklediği periyodik değişim ile eski parola engelleme unsurları uygulanmıyor. Hesap kilitleme eksikliği genel bilgi olarak önemli bir risktir. Karmaşıklık tek başına bu eksikleri telafi etmez."},
+ {id:"a7",asama:6,baslik:"Ek sorgulama: servis hesabı",
+  anlatim:"svc_backup hesabı Domain Admins'te, parolası 2019'dan beri değişmemiş ve her gün giriş yapıyor.",
+  rehber:"Servis hesaplarında üç soru: Bu yetki gerçekten gerekli mi? Parolayı kim biliyor ve nerede saklanıyor? Hesapla yapılan işlemler izleniyor mu?",
+  soru:"Nasıl ilerlersin?",tip:"tek",
+  secenekler:[{id:"A",t:"Hesabın hangi sistemlerde, hangi işi yaptığını ve neden Domain Admin yetkisine ihtiyaç duyduğunu; parolanın nerede saklandığını ve kimlerin bildiğini; hesapla yapılan işlemlerin loglanıp gözden geçirildiğini sorarım.",p:2},{id:"B",t:"Servis hesabı olduğu için insan kullanmadığını varsayar, kapsam dışı bırakırım.",p:0},{id:"C",t:"Yalnızca parolanın değiştirilmesini öneririm.",p:1}],
+  ref:[["BDDK","Md.11.7",["121","131","133","135"]]],
+  aciklama:"Servis hesapları insanlar tarafından da kullanılabilir ve genellikle en az izlenen yüksek yetkili hesaplardır. Kontrol listesi bu hesaplar için işlem loglarını, gerçek kişiye sorumluluk atanmasını, parolanın saklandığı ortamı ve değiştirilme periyodunu ayrıca ister."},
+ {id:"a8",asama:7,baslik:"Değerlendirme",
+  anlatim:"Kurum, yıllık yetki gözden geçirmesini kanıt olarak paylaştı: tarihi 12.02, kapsamı yalnızca uygulama kullanıcıları; AD yüksek yetkili grupları kapsam dışı.",
+  rehber:"Gözden geçirme yapılmış olması yetmez; kapsamı ve etkinliği önemlidir. Bulguların çoğu gözden geçirmenin kapsamadığı alanda.",
+  soru:"Kimlik ve yetki yönetimi kontrolü için değerlendirmen nedir?",tip:"tek",
+  secenekler:[{id:"A",t:"Yeterli",p:0},{id:"B",t:"Ek Bilgi Gerekli",p:1},{id:"C",t:"Yetersiz",p:2}],
+  dal:{A:"a8b"},
+  aciklama:"**Yetersiz.** Yüksek yetkili grupta beyan dışı hesaplar, güncellenmemiş yetki, eski parolalı servis hesabı ve politikayla çelişen parola ayarları var; gözden geçirme bu grupları kapsamıyor. Ek bilgi (ör. servis hesabının gerekçesi) istenmeli ama sonuç değişmez."},
+ {id:"a8b",asama:7,baslik:"Kalite kontrol incelemesi",
+  anlatim:"Kalite kontrol: \"Gözden geçirmenin yapılmış olması kontrolün yeterli olduğunu göstermez. Gözden geçirme AD yüksek yetkili gruplarını kapsamıyor ve bu gruplarda ciddi bulgular var.\"",
+  soru:"Değerlendirmeyi nasıl düzeltirsin?",tip:"tek",
+  secenekler:[{id:"A",t:"Yetersiz olarak değiştirir, gözden geçirmenin kapsam eksikliğini de bulguya eklerim.",p:2},{id:"B",t:"Yeterli olarak bırakırım.",p:0}],
+  aciklama:"Bir kontrolün varlığı ile etkinliği ayrı değerlendirilir."},
+ {id:"a9",asama:8,baslik:"Raporlama",
+  anlatim:"**Örnek çalışma kâğıdı (eğitim amaçlı)**\nKontrol: AD yüksek yetkili hesaplar, hesap yaşam döngüsü ve parola politikası\nİncelenen kanıtlar: Domain Admins dışa aktarımı, İK görev değişikliği listesi, GPO çıktısı, yetki gözden geçirme raporu\nYapılan çalışma: Grup üyeleri beyan ve İK listesiyle karşılaştırıldı; parola ayarları kurum politikasıyla karşılaştırıldı.\nSonuç: Yetersiz",
+  rehber:"Birden fazla bulgu varsa her birini olgu olarak ayrı ayrı belirt, sonra ortak etkiyi ve beklentiyi yaz.",
+  soru:"Hangi tespit açıklamasını yazarsın?",tip:"tek",
+  secenekler:[{id:"A",t:"Yapılan incelemede, Domain Admins grubunda toplantıda beyan edilen 4 hesap yerine 7 hesap bulunduğu; görev değişikliği yapan bir personelin yönetici yetkisinin kaldırılmadığı; parolası 2019'dan beri değiştirilmeyen bir servis hesabının, kişiye bağlı olmayan yerleşik yönetici hesabının ve bir dış firma hesabının bu grupta yer aldığı; etki alanı parola politikasında asgari uzunluğun kurum politikasından düşük olduğu, parolaların süresiz kullanılabildiği ve eski parola kullanımının engellenmediği görülmüştür. Yetki gözden geçirmesinin AD yüksek yetkili gruplarını kapsamadığı tespit edilmiştir. Söz konusu durum yetki ve kimlik doğrulama kontrollerinin etkin şekilde uygulanmadığını göstermektedir.",p:2},
+   {id:"B",t:"AD yetkileri karışık, temizlenmeli.",p:0},{id:"C",t:"Parola politikası zayıftır.",p:1}],
+  aciklama:"A tüm bulguları ölçülebilir olgular olarak verir ve gözden geçirmenin kapsam eksikliğini (kök neden) belirtir. C doğru ama eksiktir; B ölçülebilir değildir."}
+ ]}
+];
+
+/* ================= DENETİM SİMÜLATÖRÜ — MOTOR =================
+   Mevcut sayfaların koduna dokunmaz. Üst menüye bir sekme ekler; sekme açıkken
+   içerik alanını (.wrap) gizleyip simülatör bölümünü gösterir. Başka bir sekmeye,
+   menüye veya bir fıkra bağlantısına geçildiğinde mevcut sayfa aynen geri gelir. */
+const smEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const smTxt=v=>smEsc(v).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const smSlug=(r,k)=>(r+"-"+k).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"");
+const SM_SR=typeof SRCF!=="undefined"?SRCF:null;
+const SM_F={BDDK:typeof F_BDDK!=="undefined"?F_BDDK:{},SPK:typeof F_SPK!=="undefined"?F_SPK:{}};
+const SM_LV={"Başlangıç":"l1","Orta":"l2","İleri":"l3"};
+/* Gerçek kontrol listesi bağlantısını doğrula: fıkra ve kanıt numarası veride yoksa gösterme */
+function smRef(r,k,ns){
+  if(!SM_SR||!SM_SR[r]||!SM_SR[r].i[k])return null;
+  const kan=SM_SR[r].i[k].kanit.filter(x=>x[0]);const have=new Set(kan.map(x=>x[0]));
+  const ok=(ns||[]).filter(n=>have.has(n));
+  return {r,k,ns:ok,ad:(SM_F[r][k]&&SM_F[r][k].k)||SM_SR[r].i[k].baslik,kan:kan.filter(x=>ok.includes(x[0]))};
+}
+const smRefs=list=>(list||[]).map(x=>smRef(x[0],x[1],x[2])).filter(Boolean);
+function smRefHtml(list,title){
+  const R=smRefs(list);if(!R.length)return "";
+  return `<div class="sm-refs"><b>${smEsc(title||"Gerçek kontrol listesi bağlantısı")}</b>`+R.map(x=>`<a href="#${smSlug(x.r,x.k)}" data-smlink title="${smEsc(x.ad)}">${x.r} ${smEsc(x.k)}${x.ns.length?" · "+(x.r==="SPK"?"":"kanıt ")+x.ns.join(", "):""}</a>`).join("")+`</div>`;
+}
+/* ---------- durum ---------- */
+const SM_KEY="bsd-sim-state-v1",SM_DONE="bsd-sim-done-v1";
+const smLoad=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const smSave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=smLoad(SM_KEY,null);
+if(!S||typeof S!=="object")S={view:"home",mode:"rehberli",lvl:"Tümü"};
+if(S.sid&&!SIM_SCEN.find(x=>x.id===S.sid))S={view:"home",mode:S.mode||"rehberli",lvl:"Tümü"};
+let DONE=smLoad(SM_DONE,{});
+const scen=()=>SIM_SCEN.find(x=>x.id===S.sid);
+const stepById=(sc,id)=>sc.adimlar.find(a=>a.id===id);
+function branchIds(sc){const b=new Set();for(const a of sc.adimlar)for(const v of Object.values(a.dal||{}))b.add(v);return b}
+function nextId(sc,st,sel){
+  if(st.tip!=="coklu"&&st.dal&&sel&&st.dal[sel[0]])return st.dal[sel[0]];
+  if(st.sonraki)return st.sonraki;
+  const br=branchIds(sc);const i=sc.adimlar.indexOf(st);
+  for(let j=i+1;j<sc.adimlar.length;j++)if(!br.has(sc.adimlar[j].id))return sc.adimlar[j].id;
+  return null;
+}
+function grade(st,sel){
+  if(st.tip==="coklu"){const cor=st.secenekler.filter(o=>o.dogru).map(o=>o.id);const hit=sel.filter(x=>cor.includes(x)).length,wr=sel.filter(x=>!cor.includes(x)).length;
+    return Math.round(Math.max(0,(hit-wr)/cor.length)*2*2)/2}
+  const o=st.secenekler.find(o=>o.id===sel[0]);return o?o.p:0;
+}
+const fbClass=p=>p>=2?"g":p>0?"y":"r";
+const fbTitle=(st,p)=>p>=2?"Doğru yaklaşım":p>0?(st.tip==="coklu"?"Kısmen doğru":"Kısmen doğru yaklaşım"):"Doğru yaklaşım bu değil";
+function totals(){const sc=scen();let t=0,m=0;for(const id of S.path||[]){const a=S.ans&&S.ans[id];if(a){t+=a.p;m+=2}}return {t,m,pct:m?Math.round(t/m*100):0,sc}}
+const label=p=>p>=85?"Çok iyi":p>=70?"İyi":p>=50?"Gelişime açık":"Tekrar önerilir";
+/* ---------- görünümler ---------- */
+let SEC,TAB,WRAP,prevSel=null;
+function render(){smSave(SM_KEY,S);if(!SEC||SEC.hidden)return;
+  SEC.innerHTML=S.view==="run"&&scen()?viewRun():S.view==="result"&&scen()?viewResult():viewHome();}
+function viewHome(){
+  const lv=S.lvl||"Tümü";const list=SIM_SCEN.filter(x=>lv==="Tümü"||x.seviye===lv);
+  const resume=S.sid&&S.path&&S.path.length&&scen()&&S.view!=="result";
+  let h=`<p class="crumb">Denetim Simülatörü</p><h1>Denetim Simülatörü</h1>
+  <p class="sm-lead">Bir denetçi rolüne gir: kurum yetkilileriyle toplantı yap, kanıt iste, gelen kanıtları değerlendir ve her aşamada nasıl ilerleyeceğine sen karar ver.</p>
+  <div class="sm-note">Senaryolardaki kurum, kişiler ve örnek kanıtlar <b>eğitim amaçlı kurgudur</b>. Senaryolarda gösterilen BDDK ve SPK fıkra, ÇK ve kanıt numaraları ise sitedeki gerçek kontrol listelerinden alınır ve ilgili sayfaya bağlanır.</div>
+  <div class="sm-bar"><span class="sm-lbl">Çalışma modu</span><span class="sm-seg" role="group" aria-label="Çalışma modu">
+   <button type="button" data-mode="rehberli" aria-pressed="${S.mode==="rehberli"}">Rehberli Denetim</button><button type="button" data-mode="bagimsiz" aria-pressed="${S.mode==="bagimsiz"}">Bağımsız Denetim</button></span></div>
+  <p style="font-size:15.5px;color:var(--mut)">${S.mode==="rehberli"?"Rehberli modda her aşamada yönlendirme görürsün ve her cevaptan sonra doğru yaklaşım açıklanır.":"Bağımsız modda yönlendirme yoktur; kararların senaryo sonunda toplu olarak değerlendirilir ve eksiklerin açıklanır."}</p>
+  <div class="sm-bar"><span class="sm-lbl">Seviye</span><span class="sm-seg" role="group" aria-label="Seviye">${["Tümü","Başlangıç","Orta","İleri"].map(x=>`<button type="button" data-lvl="${x}" aria-pressed="${lv===x}">${x}</button>`).join("")}</span></div>`;
+  if(resume){const sc=scen();h+=`<div class="sm-note" style="border-left-color:var(--acc)"><b>Yarım kalan senaryo:</b> ${smEsc(sc.ad)} (${S.mode==="rehberli"?"Rehberli":"Bağımsız"}) <button type="button" class="sm-btn" data-resume style="margin-left:8px">Kaldığın yerden devam et</button></div>`}
+  h+=`<div class="sm-cards">`+list.map(sc=>{const d=DONE[sc.id];const asm=new Set(sc.adimlar.map(a=>a.asama)).size;
+    return `<div class="sm-card"><div class="sm-meta"><span class="sm-tag ${SM_LV[sc.seviye]||""}">${smEsc(sc.seviye)}</span><span class="sm-tag">${smEsc(sc.konu)}</span><span class="sm-tag">${asm} aşama · ~${sc.sure} dk</span>${d?`<span class="sm-tag done">Tamamlandı · en iyi %${d.best}</span>`:""}</div>
+     <h3>${smEsc(sc.ad)}</h3><p>${smEsc(sc.ozet)}</p>${smRefHtml(sc.ref.slice(0,4),"İlgili kontroller")}<div class="sm-go"><button type="button" class="sm-btn" data-start="${sc.id}">${d?"Tekrar çöz":"Başla"}</button></div></div>`}).join("")+`</div>`;
+  if(!list.length)h+=`<p>Bu seviyede henüz senaryo yok.</p>`;
+  h+=`<h2>Yakında eklenecek senaryolar</h2><ul class="sm-soon">${SIM_YAKINDA.map(x=>`<li>${smEsc(x)}</li>`).join("")}</ul>`;
+  const dn=Object.keys(DONE).filter(k=>SIM_SCEN.find(x=>x.id===k));
+  if(dn.length)h+=`<h2>Tamamladığın senaryolar</h2><ul class="sm-kl">${dn.map(k=>{const d=DONE[k],sc=SIM_SCEN.find(x=>x.id===k);return `<li>${smEsc(sc.ad)}: son %${d.last} (${d.mode==="rehberli"?"Rehberli":"Bağımsız"}, ${smEsc(d.date)}), en iyi %${d.best}, ${d.count} kez</li>`}).join("")}</ul>`;
+  return h;
+}
+function viewRun(){
+  const sc=scen();if(S.idx==null)S.idx=S.path.length-1;const st=stepById(sc,S.path[S.idx]);if(!st){S.view="home";return viewHome()}
+  const a=S.ans[st.id];const guided=S.mode==="rehberli";
+  const doneAs=new Set(S.path.slice(0,S.idx).map(id=>stepById(sc,id).asama));
+  const pct=Math.round(((st.asama-1)+(a?1:0))/8*100);
+  let h=`<p class="crumb">Denetim Simülatörü › ${smEsc(sc.ad)}</p>
+  <div class="sm-nav" style="margin-bottom:6px"><span class="sm-tag ${SM_LV[sc.seviye]||""}">${smEsc(sc.seviye)}</span><span class="sm-tag">${guided?"Rehberli Denetim":"Bağımsız Denetim"}</span><span class="sp"></span><button type="button" class="sm-btn2" data-exit>Senaryodan çık</button></div>
+  <div class="sm-prog" aria-label="İlerleme"><div class="crumb" style="margin:0 0 4px">Aşama ${st.asama}/8 · ${smEsc(SIM_ASAMA[st.asama-1])}</div><div class="tr" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><b style="width:${pct}%"></b></div>
+  <ol class="sm-stg">${SIM_ASAMA.map((x,i)=>`<li class="${i+1===st.asama?"on":doneAs.has(i+1)?"ok":""}">${i+1}. ${smEsc(x)}</li>`).join("")}</ol></div>
+  <section class="sm-step"><h2>${smEsc(st.baslik)}</h2>`;
+  if(st.anlatim)h+=`<p>${smTxt(st.anlatim)}</p>`;
+  if(st.diyalog)h+=`<div class="sm-dlg">${st.diyalog.map(([k,t])=>`<div class="${/^Sen/.test(k)?"me":"th"}"><b>${smEsc(k)}</b>${smTxt(t)}</div>`).join("")}</div>`;
+  if(st.kanit){const K=st.kanit;h+=`<div class="sm-ev"><h4>${smEsc(K.baslik)} <small>Eğitim amaçlı kurgusal örnek</small></h4>${K.kolonlar?`<div class="scr"><table><thead><tr>${K.kolonlar.map(c=>`<th>${smEsc(c)}</th>`).join("")}</tr></thead><tbody>${K.satirlar.map(r=>`<tr>${r.map(c=>`<td>${smEsc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}${K.not?`<p>${smTxt(K.not)}</p>`:""}</div>`}
+  h+=smRefHtml(st.ref);
+  if(guided&&st.rehber&&!a)h+=`<div class="sm-hint"><b>Rehber:</b> ${smTxt(st.rehber)}</div>`;
+  h+=`<p class="sm-q">${smEsc(st.soru)}</p><div class="sm-opts" role="${st.tip==="coklu"?"group":"radiogroup"}">`;
+  const cor=new Set(st.secenekler.filter(o=>st.tip==="coklu"?o.dogru:o.p===2).map(o=>o.id));
+  for(const o of st.secenekler){const chk=a&&a.sel.includes(o.id);let cls="",mark="";
+    if(a&&guided){if(st.tip==="coklu"){if(chk&&o.dogru){cls="right";mark="✓ doğru"}else if(chk&&!o.dogru){cls="wrong";mark="✗ gereksiz"}else if(!chk&&o.dogru){cls="miss";mark="atlandı"}}
+      else{if(chk){cls=o.p===2?"right":o.p===1?"":"wrong";mark=o.p===2?"✓":o.p===1?"kısmen":"✗"}else if(o.p===2){cls="miss";mark="doğru cevap"}}}
+    h+=`<label class="sm-opt${a?" lock":""} ${cls}"><input type="${st.tip==="coklu"?"checkbox":"radio"}" name="smo" value="${o.id}"${chk?" checked":""}${a?" disabled":""}><b>${o.id})</b><span>${smEsc(o.t)}</span>${mark?`<i>${mark}</i>`:""}</label>`}
+  h+=`</div>`;
+  if(a){if(guided)h+=`<div class="sm-fb ${fbClass(a.p)}"><h4>${fbTitle(st,a.p)} · ${a.p} / 2 puan</h4><p>${smTxt(st.aciklama)}</p></div>`;
+    else h+=`<div class="sm-fb n"><h4>Cevabın kaydedildi</h4><p>Bağımsız modda doğru yaklaşım ve açıklamalar senaryo sonunda gösterilir.</p></div>`}
+  h+=`<div class="sm-nav">${S.idx>0?`<button type="button" class="sm-btn2" data-back>← Önceki aşama</button>`:""}<span class="sp"></span>`;
+  if(a)h+=`<button type="button" class="sm-btn2" data-redo>Cevabı değiştir</button><button type="button" class="sm-btn" data-next>${nextId(sc,st,a.sel)||S.idx<S.path.length-1?"Devam →":"Sonucu gör →"}</button>`;
+  else h+=`<button type="button" class="sm-btn" data-submit disabled>Cevabı onayla</button>`;
+  h+=`</div></section>`;
+  return h;
+}
+function viewResult(){
+  const {t,m,pct,sc}=totals();
+  let h=`<p class="crumb">Denetim Simülatörü › ${smEsc(sc.ad)}</p><h1>Senaryo tamamlandı</h1>
+  <div class="sm-score"><div><b>${t} / ${m}</b><span>toplam puan</span></div><div><b>%${pct}</b><span>başarı oranı</span></div><div><b>${label(pct)}</b><span>${S.mode==="rehberli"?"Rehberli Denetim":"Bağımsız Denetim"}</span></div></div>
+  <h2>Kararlarının değerlendirmesi</h2><div class="sm-res">`;
+  for(const id of S.path){const st=stepById(sc,id),a=S.ans[id];if(!st||!a)continue;
+    const yours=st.secenekler.filter(o=>a.sel.includes(o.id)).map(o=>o.id+") "+o.t).join(" · ")||"—";
+    const right=st.secenekler.filter(o=>st.tip==="coklu"?o.dogru:o.p===2).map(o=>o.id+") "+o.t).join(" · ");
+    h+=`<details${a.p<2?" open":""}><summary><span>Aşama ${st.asama} · ${smEsc(st.baslik)}</span><small class="${a.p>=2?"pg":a.p>0?"py":"pr"}">${a.p} / 2</small></summary>
+     <p><b>Senin cevabın:</b> ${smEsc(yours)}</p>${a.p<2?`<p><b>Doğru yaklaşım:</b> ${smEsc(right)}</p>`:""}<p>${smTxt(st.aciklama)}</p></details>`}
+  h+=`</div>`;
+  const R=smRefs(sc.ref);
+  if(R.length){h+=`<h2>Bu senaryonun bağlı olduğu gerçek kontroller</h2><p style="font-size:15.5px;color:var(--mut)">Aşağıdaki numaralar sitedeki BDDK ve SPK kontrol listelerinden alınmıştır. BDDK ve SPK numaraları birbirinden bağımsızdır.</p>`;
+    for(const r of ["BDDK","SPK"]){const L=R.filter(x=>x.r===r);if(!L.length)continue;h+=`<h3>${r}</h3><ul class="sm-kl">`+L.map(x=>`<li><a href="#${smSlug(x.r,x.k)}" data-smlink>${x.r} ${smEsc(x.k)}</a> – ${smEsc(x.ad)}${x.kan.length?`<ul>${x.kan.map(([n,tx])=>`<li><b>${smEsc(r==="SPK"?n:"Kanıt "+n)}:</b> ${smEsc(String(tx).replace(/\n/g," ").slice(0,200))}${String(tx).length>200?"…":""}</li>`).join("")}</ul>`:""}</li>`).join("")+`</ul>`}}
+  h+=`<div class="sm-nav" style="margin-top:18px"><button type="button" class="sm-btn" data-start="${sc.id}">Tekrar çöz</button><button type="button" class="sm-btn2" data-home>Tüm senaryolar</button></div>`;
+  return h;
+}
+/* ---------- etkileşim ---------- */
+function start(id){S={view:"run",mode:S.mode||"rehberli",lvl:S.lvl,sid:id,path:[SIM_SCEN.find(x=>x.id===id).adimlar[0].id],idx:0,ans:{}};render();window.scrollTo(0,0)}
+function finish(){const {pct}=totals();const d=DONE[S.sid]||{best:0,count:0};const now=new Date();
+  DONE[S.sid]={best:Math.max(d.best||0,pct),last:pct,mode:S.mode,count:(d.count||0)+1,date:now.toLocaleDateString("tr-TR")};smSave(SM_DONE,DONE);S.view="result";render();window.scrollTo(0,0)}
+function onClick(e){
+  const t=e.target.closest("button,a[data-smlink]");if(!t||!SEC.contains(t))return;
+  if(t.matches("a[data-smlink]")){e.preventDefault();const h=t.getAttribute("href");closeSim();if(location.hash!==h)location.hash=h;return}
+  if(t.dataset.mode){S.mode=t.dataset.mode;render();return}
+  if(t.dataset.lvl){S.lvl=t.dataset.lvl;render();return}
+  if(t.dataset.start){start(t.dataset.start);return}
+  if(t.hasAttribute("data-resume")){S.view="run";render();return}
+  if(t.hasAttribute("data-home")||t.hasAttribute("data-exit")){S.view="home";render();window.scrollTo(0,0);return}
+  const sc=scen();if(!sc)return;const st=stepById(sc,S.path[S.idx]);
+  if(t.hasAttribute("data-submit")){const sel=[...SEC.querySelectorAll('input[name=smo]:checked')].map(x=>x.value);if(!sel.length)return;
+    S.ans[st.id]={sel,p:grade(st,sel)};S.path=S.path.slice(0,S.idx+1);render();return}
+  if(t.hasAttribute("data-redo")){for(const id of S.path.slice(S.idx))delete S.ans[id];S.path=S.path.slice(0,S.idx+1);render();return}
+  if(t.hasAttribute("data-back")){if(S.idx>0){S.idx--;render();SEC.querySelector(".sm-step").scrollIntoView({block:"start"})}return}
+  if(t.hasAttribute("data-next")){
+    if(S.idx<S.path.length-1){S.idx++}else{const n=nextId(sc,st,S.ans[st.id].sel);if(!n){finish();return}S.path.push(n);S.idx=S.path.length-1}
+    render();window.scrollTo(0,0);return}
+}
+function onChange(e){if(e.target.name==="smo"){const b=SEC.querySelector("[data-submit]");if(b)b.disabled=!SEC.querySelector('input[name=smo]:checked')}}
+/* ---------- menü entegrasyonu ---------- */
+function openSim(){
+  if(!SEC.hidden){if(S.view!=="run"){S.view="home";render()}return}
+  prevSel=[...document.querySelectorAll(".rg button[data-r]")].find(b=>b.getAttribute("aria-selected")==="true");
+  WRAP.style.display="none";SEC.hidden=false;
+  document.querySelectorAll(".rg button").forEach(b=>b.setAttribute("aria-selected",b===TAB?"true":"false"));
+  try{sessionStorage.setItem("bsd-sim-open","1")}catch(e){}
+  if(S.view==="result"&&!scen())S.view="home";render();window.scrollTo(0,0);
+}
+function closeSim(){
+  if(!SEC||SEC.hidden)return;SEC.hidden=true;WRAP.style.display="";TAB.setAttribute("aria-selected","false");
+  if(prevSel)prevSel.setAttribute("aria-selected","true");
+  try{sessionStorage.removeItem("bsd-sim-open")}catch(e){}
+}
+function initSim(){
+  const rg=document.querySelector(".rg");WRAP=document.querySelector(".wrap");const main=document.getElementById("main");
+  if(!rg||!WRAP||!main)return;
+  TAB=document.createElement("button");TAB.type="button";TAB.id="sim-tab";TAB.setAttribute("role","tab");TAB.setAttribute("aria-selected","false");
+  TAB.innerHTML='<span class="simL">Denetim Simülatörü</span><span class="simS">Simülatör</span>';rg.append(TAB);
+  SEC=document.createElement("section");SEC.id="sim";SEC.className="sm";SEC.hidden=true;SEC.setAttribute("aria-label","Denetim Simülatörü");WRAP.after(SEC);
+  TAB.addEventListener("click",openSim);
+  rg.addEventListener("click",e=>{if(e.target.closest("button[data-r]"))closeSim()},true);
+  const mt=document.getElementById("mt");if(mt)mt.addEventListener("click",closeSim,true);
+  new MutationObserver(()=>closeSim()).observe(main,{childList:true});
+  window.addEventListener("hashchange",closeSim);
+  const q=document.getElementById("q");if(q)q.addEventListener("input",()=>{if(!SEC.hidden)setTimeout(()=>{document.querySelectorAll(".rg button").forEach(b=>b.setAttribute("aria-selected",b===TAB?"true":"false"))},0)});
+  SEC.addEventListener("click",onClick);SEC.addEventListener("change",onChange);
+  let reopen=false;try{reopen=sessionStorage.getItem("bsd-sim-open")==="1"}catch(e){}
+  if(reopen)openSim();
+}
+initSim();
+window.__sim={SIM_SCEN,smRefs,open:openSim,close:closeSim,get S(){return S}};
+
+})();
+</script>
 </body>
 </html>

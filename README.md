@@ -53,6 +53,45 @@ Asistan nasıl davranır:
 - Uygulamadan gelen bilgiyi "Uygulamaya göre", genel teknik bilgiyi "Genel bilgi" etiketiyle ayırır.
 - Bilgi bulamazsa tahmin yürütmez, bulamadığını açıkça söyler.
 
+## Denetim Simülatörü
+
+Üst menüdeki **Denetim Simülatörü** sekmesi, yeni başlayan denetçiler için etkileşimli senaryolar sunar. Kullanıcı denetçi rolüne girer, kurum yetkilileriyle toplantı yapar, kanıt ister, örnek kanıtları değerlendirir ve her aşamada nasıl ilerleyeceğine kendisi karar verir.
+
+Her senaryo sekiz aşamadan oluşur:
+
+1. Denetim amacı
+2. Hazırlık
+3. Toplantı
+4. Kanıt talebi
+5. Kanıt inceleme
+6. Ek sorgulama
+7. Değerlendirme
+8. Raporlama
+
+Mevcut senaryolar:
+
+- VPN ve MFA denetimi (Başlangıç)
+- Firewall güvenlik kuralları denetimi (Orta)
+- Active Directory kullanıcı ve yetki yönetimi (İleri)
+
+İki çalışma modu vardır:
+
+- **Rehberli Denetim:** Her aşamada yönlendirme verilir ve her cevaptan sonra açıklama gösterilir.
+- **Bağımsız Denetim:** Yönlendirme yapılmaz; tüm kararlar senaryo sonunda değerlendirilir.
+
+Diğer özellikler:
+
+- Bazı yanlış kararlar ek bir dala götürür (ör. kıdemli denetçi notu, kalite kontrol incelemesi).
+- İlerleme göstergesi bulunur ve önceki aşamaya dönülebilir.
+- Senaryo sonunda toplam puan ve başarı oranı gösterilir.
+- Tamamlanan senaryolar tarayıcıda (localStorage) saklanır.
+
+Senaryolardaki kurum, kişiler ve örnek kanıtlar eğitim amaçlı kurgudur. Gösterilen BDDK ve SPK fıkra, ÇK ve kanıt numaraları ise gerçek kontrol listelerinden alınır. Bu numaralar sayfa açılırken veriyle doğrulanır; listede olmayan bir numara gösterilmez.
+
+**Yeni senaryo eklemek:** `index.html` içinde `const SIM_SCEN=[` dizisine aynı biçimde yeni bir nesne eklenir. Dizinin hemen üstündeki açıklama tüm alanları anlatır. Hazırlanması planlanan konular aynı dosyadaki `SIM_YAKINDA` listesindedir: SIEM ve log yönetimi, veritabanı güvenliği, değişiklik yönetimi, yedekleme ve felaket kurtarma, iş sürekliliği, personel erişimleri, üçüncü taraf hizmet sağlayıcılar.
+
+Simülatör ayrı bir modül olarak eklenmiştir; BDDK, SPK, İlişkili Kontroller sayfalarının ve Denetçi Asistanı'nın kodu değiştirilmemiştir.
+
 ## Yayımlama (GitHub Pages)
 
 1. Depoda **Settings → Pages** bölümüne gidin.
