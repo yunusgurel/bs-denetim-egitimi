@@ -68,11 +68,15 @@ Her senaryo sekiz aşamadan oluşur:
 7. Değerlendirme
 8. Raporlama
 
-Mevcut senaryolar:
+Senaryo başlangıcında **denetim ortamı** (kurum, sistem, dönem, görüşülen kişiler) ve **görev** gösterilir. Her adımda sırasıyla senaryo, görev, karar noktası, sonuç, açıklama ve **sonraki adım** (sorulması gereken soru veya istenmesi gereken kanıt) yer alır. Senaryo sonunda **denetim sonucu** ve kopyalanabilir bir **çalışma kâğıdı** gösterilir.
 
-- Başlangıç: VPN ve MFA denetimi; İş sürekliliği planı denetimi; Personel erişimlerinin yönetimi
-- Orta: Firewall güvenlik kuralları; SIEM ve log yönetimi; Değişiklik yönetimi; Yedekleme ve felaket kurtarma
-- İleri: Active Directory kullanıcı ve yetki yönetimi; Veritabanı güvenliği; Üçüncü taraf hizmet sağlayıcılar
+23 senaryo vardır (seviye adları: Kolay, Orta, Zor):
+
+- Kolay (7): VPN ve MFA; İş sürekliliği planı; Personel erişimleri; İşten ayrılan personelin erişimleri; Güvenlik yamaları; Canlı ortama geçiş onayları; Periyodik erişim gözden geçirmeleri
+- Orta (9): Firewall kuralları; SIEM ve log yönetimi; Değişiklik yönetimi; Yedekleme ve felaket kurtarma; Kritik sistemlerde log eksiklikleri; Zafiyet yönetimi; IPS/IDS yapılandırmaları; Sertifika geçerlilik ve iptal kontrolleri; Güvenlik olaylarının yönetimi
+- Zor (7): Active Directory; Veritabanı güvenliği; Üçüncü taraf hizmet sağlayıcılar; Ayrıcalıklı kullanıcı hesapları; Felaket kurtarma merkezi; HSM ve kriptografik anahtar yönetimi; Görevler ayrılığı ve telafi edici kontrol
+
+Yeni senaryoların sonuçları bilinçli olarak farklıdır (Yeterli, Ek Bilgi Gerekli, Yetersiz). Amaç, teknik bir eksikliği otomatik olarak mevzuata aykırılık saymamayı, eksik kanıtı kanıtlanmış eksiklikten ayırmayı ve değerlendirmeyi kontrolün gerçek gereğine göre yapmayı öğretmektir.
 
 İki çalışma modu vardır:
 
@@ -81,16 +85,22 @@ Mevcut senaryolar:
 
 Diğer özellikler:
 
-- Bazı yanlış kararlar ek bir dala götürür (ör. kıdemli denetçi notu, kalite kontrol incelemesi).
-- İlerleme göstergesi bulunur ve önceki aşamaya dönülebilir.
-- Senaryo sonunda toplam puan ve başarı oranı gösterilir.
+- Yanlış kararlar ek bir dala götürür (ör. yanlış kanıt istendiğinde neden yetersiz olduğu açıklanır ve doğru kanıta yönlendirilir; kıdemli denetçi notu; kalite kontrol incelemesi).
+- Seçeneklerin sırası her soru için sabit bir karıştırmayla belirlenir; doğru cevap hep aynı harfte değildir.
+- Ana sayfada tamamlanan senaryo sayısı, başarılı senaryolar (en iyi skor %70 ve üzeri), ortalama skor ve seviye bazında ilerleme gösterilir; seviye ve durum filtresi vardır.
 - Tamamlanan senaryolar tarayıcıda (localStorage) saklanır.
 
 Senaryolardaki kurum, kişiler ve örnek kanıtlar eğitim amaçlı kurgudur. Gösterilen BDDK ve SPK fıkra, ÇK ve kanıt numaraları ise gerçek kontrol listelerinden alınır. Bu numaralar sayfa açılırken veriyle doğrulanır; listede olmayan bir numara gösterilmez.
 
-**Yeni senaryo eklemek:** `index.html` içinde `const SIM_SCEN=[` dizisine aynı biçimde yeni bir nesne eklenir. Dizinin hemen üstündeki açıklama tüm alanları anlatır. Hazırlanması planlanan konular aynı dosyadaki `SIM_YAKINDA` listesindedir: kablosuz ağ güvenliği, fiziksel güvenlik ve veri merkezi, siber olay müdahalesi, yama ve açıklık yönetimi, bulut hizmetleri, yazılım geliştirme ve UAT.
+**Yeni senaryo eklemek:** `index.html` içinde `SIM_SCEN.push(` bloklarından birine aynı biçimde yeni bir nesne eklenir. İlk bloğun üstündeki açıklama tüm alanları (`ortam`, `gorev`, `adim`, `sonuc`, `ck` dahil) anlatır. Planlanan konular `SIM_YAKINDA` listesindedir: kablosuz ağ güvenliği, fiziksel güvenlik ve veri merkezi, bulut hizmetleri, yazılım geliştirme ve UAT.
 
-Simülatör ayrı bir modül olarak eklenmiştir; BDDK, SPK, İlişkili Kontroller sayfalarının ve Denetçi Asistanı'nın kodu değiştirilmemiştir.
+## Denetim Toplantısı Rehberi
+
+Üst menüdeki **Denetim Toplantısı Rehberi** sekmesi, yeni başlayan denetçilerin teknik toplantılara nasıl hazırlanacağını ve toplantıyı nasıl yöneteceğini anlatır. Konular: Firewall ve ağ güvenliği; VPN ve uzaktan erişim; Active Directory ve kullanıcı yönetimi; SIEM ve log yönetimi; Oracle ve veritabanı güvenliği; Yetki ve erişim yönetimi; Yedekleme ve felaket kurtarma; Zafiyet ve yama yönetimi; HSM ve kriptografik işlemler; Uygulama güvenliği ve değişiklik yönetimi.
+
+Her konuda sekiz bölüm vardır: toplantı öncesi bilinmesi gerekenler, toplantının başlatılması, temel ve teknik sorular, cevaplara göre takip soruları, talep edilecek kanıtlar, kanıtlarda incelenecek alanlar, yetersiz veya şüpheli cevaplarda yaklaşım, toplantı sonunda netleştirilecekler. Sorular ve kanıtlar işaretlenebilir; toplantı notu yazılabilir (yalnızca tarayıcıda saklanır); soru listesi kopyalanabilir veya yazdırılabilir. Her konu ilgili gerçek kontrol listesi maddelerine ve simülatör senaryolarına bağlanır.
+
+İçerik `const TR_KONU=[` dizisindedir. Simülatör ve rehber ayrı modüllerdir; BDDK, SPK, İlişkili Kontroller sayfalarının ve Denetçi Asistanı'nın kodu değiştirilmemiştir.
 
 ## Yayımlama (GitHub Pages)
 
